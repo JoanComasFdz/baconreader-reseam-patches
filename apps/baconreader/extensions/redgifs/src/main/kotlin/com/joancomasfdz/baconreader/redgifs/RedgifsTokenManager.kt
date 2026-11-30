@@ -4,13 +4,18 @@
 
 package com.joancomasfdz.baconreader.redgifs
 
-import java.net.HttpURLConnection
-import java.net.URL
+import android.util.Log
+import java.io.IOException
+import okhttp3.Interceptor
+import okhttp3.Request
+import org.json.JSONException
 import org.json.JSONObject
 
 // Reference: https://github.com/JeffreyCA/Apollo-ImprovedCustomApi/pull/67
 internal object RedgifsTokenManager {
-    // Expire after 23 hours to leave some breathing room.
+    private const val TAG = "RedgifsFix"
+
+    // Redgifs' tokens last 24 hours: expire after 23 to leave some breathing room.
     private const val EXPIRY_SECONDS = 23L * 60 * 60
 
     private const val TEMPORARY_TOKEN_URL = "https://api.redgifs.com/v2/auth/temporary"
@@ -23,16 +28,26 @@ internal object RedgifsTokenManager {
             get() = expiresAtSeconds >= nowInSeconds()
     }
 
-    // Redgifs ties a token to the user agent it was requested with.
-    private val tokens = HashMap<String, RedgifsToken>()
+    private var token: RedgifsToken? = null
 
-    fun refreshToken(userAgent: String, force: Boolean): RedgifsToken =
-        synchronized(tokens) {
-            tokens[userAgent]?.takeIf { !force && it.isValid }
-                ?: RedgifsToken(requestToken(userAgent), nowInSeconds()).also {
-                    tokens[userAgent] = it
-                }
-        }
+    /**
+     * The cached token, or a new one when there is none, it expired, or it is [refused].
+     *
+     * Redgifs ties a token to the address and User-Agent it was given to, so the token is asked for
+     * through [chain], the client of the requests that use it, on the same connection when it is
+     * still open. Only the [refused] token is replaced: when several requests are refused at once,
+     * the first gets a new token and the others reuse it.
+     */
+    @Synchronized
+    fun getToken(
+        chain: Interceptor.Chain,
+        userAgent: String,
+        refused: RedgifsToken?,
+    ): RedgifsToken {
+        val cached = token
+        if (cached != null && cached !== refused && cached.isValid) return cached
+        return RedgifsToken(requestToken(chain, userAgent), nowInSeconds()).also { token = it }
+    }
 
     fun oAuthResponseBody(token: RedgifsToken): String =
         JSONObject()
@@ -42,17 +57,29 @@ internal object RedgifsTokenManager {
             .put("token_type", "Bearer")
             .toString()
 
-    private fun requestToken(userAgent: String): String {
-        val connection = URL(TEMPORARY_TOKEN_URL).openConnection() as HttpURLConnection
-        try {
-            connection.useCaches = false
-            connection.setRequestProperty("User-Agent", userAgent)
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("Accept", "application/json")
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            return JSONObject(body).getString("token")
-        } finally {
-            connection.disconnect()
+    private fun requestToken(chain: Interceptor.Chain, userAgent: String): String {
+        val request =
+            Request.Builder()
+                .url(TEMPORARY_TOKEN_URL)
+                .header("User-Agent", userAgent)
+                .header("Accept", "application/json")
+                .build()
+        chain.proceed(request).use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                Log.i(TAG, "Redgifs refused a temporary token: HTTP ${response.code} $body")
+                throw IOException("Redgifs refused a temporary token: HTTP ${response.code}")
+            }
+            try {
+                val json = JSONObject(body)
+                Log.d(TAG, "Redgifs gave a temporary token for ${json.optString("addr")}")
+                return json.getString("token")
+            } catch (exception: JSONException) {
+                // Not JSON, such as a web page in place of the API's answer: the post falls back to
+                // Redgifs' page.
+                Log.i(TAG, "Could not parse Redgifs' temporary token", exception)
+                throw IOException(exception)
+            }
         }
     }
 
