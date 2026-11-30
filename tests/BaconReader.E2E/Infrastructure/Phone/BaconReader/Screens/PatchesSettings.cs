@@ -62,8 +62,15 @@ public sealed class PatchesSettings(AndroidDriver driver)
         throw new InvalidOperationException($"\"{first.ToShownText()}\" through \"{last.ToShownText()}\" didn't show together after 10 scrolls.");
     }
 
-    /// <summary>Taps <paramref name="setting"/>'s title, which switches it.</summary>
-    public Task TickAsync(PatchSetting setting) => OnScreen.PressAsync(driver, Titled(setting.ToShownText()));
+    /// <summary>
+    /// Scrolls the page until <paramref name="setting"/>'s title is on the screen, and taps it, which switches it: the
+    /// page grows as patches add sections to it, and its first ones can push a setting below the screen.
+    /// </summary>
+    public async Task TickAsync(PatchSetting setting)
+    {
+        await ScrollToAsync(setting);
+        await OnScreen.PressAsync(driver, Titled(setting.ToShownText()));
+    }
 
     /// <summary>Taps <paramref name="setting"/>'s title, which opens its dialog: a text to type, or a choice.</summary>
     public Task ClickAsync(PatchSetting setting) => OnScreen.PressAsync(driver, Titled(setting.ToShownText()));

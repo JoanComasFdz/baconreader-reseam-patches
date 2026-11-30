@@ -21,6 +21,8 @@ public class PlayerView extends FrameLayout {
 
     public native boolean isControllerVisible();
 
+    public native void showController();
+
     public native void setControllerVisibilityListener(
             PlayerControlView.VisibilityListener listener);
 
