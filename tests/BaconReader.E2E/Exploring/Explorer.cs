@@ -187,6 +187,7 @@ public sealed class Explorer : BaseE2E
                 case "long x post": Reddit.XHasALongPost(command.Argument(0), command.Argument(1), command.Argument(2)); break;
                 case "bluesky post": Reddit.BlueskyHasAPost(command.Argument(0), command.Argument(1), command.Argument(2), Enum.Parse<BaconReader.FakeReddit.World.BlueskyEmbed>(command.Argument(3), ignoreCase: true)); break;
                 case "phone joins another network": Reddit.ThePhoneJoinsAnotherNetwork(); break;
+                case "phone gives each connection its own address": Reddit.ThePhoneJoinsANetworkThatGivesEachConnectionItsOwnAddress(); break;
                 case "redgifs post": Reddit.HasARedGifsPost(command.Argument(1), command.Argument(0)); break;
                 case "deleted redgifs post": Reddit.HasARedGifsPostWhoseVideoWasDeleted(command.Argument(1), command.Argument(0)); break;
                 case "missing redgifs post": Reddit.HasARedGifsPostWhoseVideoRedGifsNeverHad(command.Argument(1), command.Argument(0)); break;
@@ -276,7 +277,7 @@ public sealed record ExplorerCommand(string Text, string Name, IReadOnlyList<str
         "refuse posts", "drop posts", "image post", "image post with text", "gif post", "signed thumbnail post", "video post",
         "link post with preview", "nsfw image post", "spoiler image post", "gallery post", "crosspost",
         "link post to video", "avatar", "second account", "late media", "fail media", "fail thumbnail", "imgur album", "imgur video album", "imgur gallery post",
-        "imgur album post", "comment with imgur album", "redgifs post", "deleted redgifs post", "missing redgifs post", "phone joins another network", "x post", "long x post", "bluesky post", "youtube video", "removed youtube video", "youtube post", "comment with link", "comment with snoomoji", "comment with subreddit emote", "imgflip templates", "removed imgflip template", "chat link",
+        "imgur album post", "comment with imgur album", "redgifs post", "deleted redgifs post", "missing redgifs post", "phone joins another network", "phone gives each connection its own address", "x post", "long x post", "bluesky post", "youtube video", "removed youtube video", "youtube post", "comment with link", "comment with snoomoji", "comment with subreddit emote", "imgflip templates", "removed imgflip template", "chat link",
     ];
 
     /// <summary>Whether it makes Reddit data: from the commands file, it runs before the app opens.</summary>

@@ -297,7 +297,8 @@ arguments: a Markdown table is `Scores\n\n¦ Player ¦ Score ¦\n¦---¦---¦\n�
 | `comment with link: <post title> \| <text> \| <link>` | a comment: the text, then the link on its own line, bare or as `[words](address)` |
 | `comment with snoomoji: <post title> \| <text> \| <name>`, `comment with subreddit emote: <post title> \| <text>` | a comment: the text, then Reddit's emote of that name, or one of the post's subreddit, as Reddit sends emotes now |
 | `imgflip templates`, `removed imgflip template: <name>` | Imgflip serves the meme templates "Fix meme templates" shows; one of them no longer at full size |
-| `phone joins another network` | the fake RedGIFs refuses each token it gave, 401 WrongSender, as RedGIFs does once the phone's address changes |
+| `phone joins another network` | the fake RedGIFs refuses each token it gave, 401 Unauthorized, as RedGIFs does once the phone's address changes |
+| `phone gives each connection its own address` | the same, and the fake RedGIFs then takes a token only on the connection it gave it on, as RedGIFs does on a network that gives each connection its own address |
 
 **The phone and what Reddit saw:**
 
