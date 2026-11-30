@@ -12,7 +12,6 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.joancomasfdz.baconreader.common.ErrorDialog
 import com.joancomasfdz.baconreader.common.VideoFullScreen
-import com.joancomasfdz.baconreader.settings.PostVideoFullScreenSettings
 import java.util.WeakHashMap
 
 /*
@@ -38,7 +37,6 @@ private val players = WeakHashMap<PlayerView, SimpleExoPlayer>()
 fun addButton(listener: Any?, videoView: PlayerView?, player: SimpleExoPlayer?) {
     if (videoView == null || player == null) return
     if (listener?.javaClass?.name != DETAIL_LISTENER) return
-    if (!PostVideoFullScreenSettings.postVideoFullScreenButton.value) return
     try {
         // The page of the media's ViewFlipper that holds the player and its mute button.
         val page = videoView.parent as? FrameLayout ?: return

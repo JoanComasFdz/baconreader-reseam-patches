@@ -9,13 +9,10 @@ import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
-import app.reseam.patch.settings.section
 import com.joancomasfdz.baconreader.postvideo.bindings.PostVideoFullScreen
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
-import com.joancomasfdz.baconreader.settings.PostVideoFullScreenSettings
 import com.joancomasfdz.patches.baconreader.core.BACONREADER
 import com.joancomasfdz.patches.baconreader.core.BACONREADER_PREMIUM
-import com.joancomasfdz.patches.baconreader.core.SettingsPages
 import com.joancomasfdz.patches.baconreader.core.baconReaderSettings
 
 private const val POST_MEDIA_HANDLER = "com.onelouder.baconreader.PostMediaHandler"
@@ -26,14 +23,8 @@ val fullScreenPostVideos =
     patch(BaconReaderStrings.patchFullScreenPostVideos) {
         description(BaconReaderStrings.patchFullScreenPostVideosDescription)
         compatibleWith(BACONREADER, BACONREADER_PREMIUM)
-        settings(
-            baconReaderSettings,
-            section(
-                SettingsPages.Images,
-                BaconReaderStrings.sectionPostVideoFullScreen,
-                PostVideoFullScreenSettings.postVideoFullScreenButton,
-            ),
-        )
+        // The button's labels are the settings host's strings, and its errors show in its dialog.
+        dependsOn(baconReaderSettings)
 
         execute {
             // The full screen's player view, made in code, so the e2e tests find it.

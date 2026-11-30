@@ -32,14 +32,6 @@ public static class DetailMediaSnapshotAssertions
         return that;
     }
 
-    /// <summary>The post's video shows no "Full screen".</summary>
-    public static AssertingThat<DetailMediaSnapshot> ShowsNoFullScreen(this AssertingThat<DetailMediaSnapshot> that)
-    {
-        var media = that.InstanceToAssert;
-        Assert.False(media.ShowsFullScreen, "The post's video shows \"Full screen\", but no \"Full screen\" was expected.");
-        return that;
-    }
-
     private static string Shows(DetailMediaSnapshot media) =>
         media switch
         {

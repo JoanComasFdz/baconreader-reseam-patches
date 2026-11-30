@@ -56,8 +56,7 @@ public sealed class DetailMedia(AndroidDriver driver)
         OnScreen.ReadAsync(driver, () => new DetailMediaSnapshot(
             Shown(Media) || Shown(Video) || Shown(PlayVideo),
             Shown(Video),
-            Shown(PlayVideo),
-            Shown(Locate.Description(new VideoButton.FullScreen().ToShownText()))));
+            Shown(PlayVideo)));
 
     /// <summary>The window the post is shown in, in pixels.</summary>
     public Task<DetailMediaLayoutSnapshot> ReadLayoutAsync() =>
@@ -72,9 +71,9 @@ public sealed class DetailMedia(AndroidDriver driver)
 
 /// <summary>
 /// What a post's media shows in its detail view: whether it shows at all, a video playing in its player, "Play video"
-/// over its preview, and "Full screen" over the video.
+/// over its preview.
 /// </summary>
-public sealed record DetailMediaSnapshot(bool Shown, bool PlaysAVideo, bool ShowsPlayVideo, bool ShowsFullScreen);
+public sealed record DetailMediaSnapshot(bool Shown, bool PlaysAVideo, bool ShowsPlayVideo);
 
 /// <summary>The window a post's detail view is shown in, in pixels.</summary>
 public sealed record DetailMediaLayoutSnapshot(Rectangle Window);

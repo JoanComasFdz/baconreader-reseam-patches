@@ -11,9 +11,8 @@ namespace BaconReader.E2E.Scenarios.LoggedIn.Media;
 
 /// <summary>
 /// "Full screen post videos": "Full screen" in the top right corner of a post's video shows it over the whole screen,
-/// turned sideways when it's wider than high; "Exit full screen" or Back brings it back to the post. "Full screen
-/// button", on by default, turns the button off. BaconReader shows a post's media in its detail view only with its own
-/// "Show large image" on.
+/// turned sideways when it's wider than high; "Exit full screen" or Back brings it back to the post. BaconReader shows
+/// a post's media in its detail view only with its own "Show large image" on.
 /// </summary>
 public sealed class FullScreenPostVideosTests : BaseE2E
 {
@@ -33,12 +32,6 @@ public sealed class FullScreenPostVideosTests : BaseE2E
           # BaconReader shows a post's media in its detail view only with "Show large image" on.
           And I tap "Show large image"
           And I go back to the posts
-          And I open the left menu
-          And I tap "Settings"
-          And I tap "Patches"
-          And I tap "Images and videos"
-          Then the setting "Full screen button" is on
-          When I go back to the posts
           And I tap the post "Watch this"
           Then the post plays its video
           When I tap "Full screen" on the post's video
@@ -52,16 +45,6 @@ public sealed class FullScreenPostVideosTests : BaseE2E
           And I tap Back
           Then the post plays its video
           And the screen is upright
-          When I go back to the posts
-          And I open the left menu
-          And I tap "Settings"
-          And I tap "Patches"
-          And I tap "Images and videos"
-          And I tap "Full screen button"
-          And I go back to the posts
-          And I tap the post "Watch this"
-          Then the post plays its video
-          And the post's video shows no "Full screen"
         """)]
     public async Task FullScreenPostVideosShowsAVideoPostsVideoOverTheWholeScreen(Screen screen)
     {
@@ -80,21 +63,6 @@ public sealed class FullScreenPostVideosTests : BaseE2E
         await Phone.BaconReader.Settings.ClickAsync(new SettingsSection.DetailView());
         await Phone.BaconReader.Settings.WaitUntilSectionShownAsync(new SettingsSection.DetailView());
         await Phone.BaconReader.Settings.TickAsync(new BaconReaderSetting.ShowLargeImage());
-        await Phone.BaconReader.GoBackToThePostsAsync();
-        await Phone.BaconReader.Main.LeftMenu.OpenAsync();
-        await Phone.BaconReader.Main.LeftMenu.WaitUntilShownAsync();
-        await Phone.BaconReader.Main.LeftMenu.ClickAsync(new MenuEntry.Settings());
-        await Phone.BaconReader.Settings.WaitUntilShownAsync(new SettingsSection.Patches());
-        await Phone.BaconReader.Settings.ClickAsync(new SettingsSection.Patches());
-        await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync();
-        await Phone.BaconReader.PatchesSettings.ClickAsync(new SettingsPage.ImagesAndVideos());
-        await Phone.BaconReader.PatchesSettings.WaitUntilPageShownAsync(new SettingsPage.ImagesAndVideos());
-
-        // Then
-        var button = await Phone.BaconReader.PatchesSettings.ReadSwitchAsync(new PatchSetting.FullScreenButton());
-        Asserting.That(button).IsOn();
-
-        // When
         await Phone.BaconReader.GoBackToThePostsAsync();
         await Phone.BaconReader.Main.Posts.ClickPostAsync("Watch this");
         await Phone.BaconReader.Detail.WaitUntilShownAsync();
@@ -137,26 +105,5 @@ public sealed class FullScreenPostVideosTests : BaseE2E
         var afterBackLayout = await Phone.BaconReader.Detail.PostMedia.ReadLayoutAsync();
         Asserting.That(afterBack).PlaysItsVideo();
         Asserting.That(afterBackLayout).IsUpright();
-
-        // When
-        await Phone.BaconReader.GoBackToThePostsAsync();
-        await Phone.BaconReader.Main.LeftMenu.OpenAsync();
-        await Phone.BaconReader.Main.LeftMenu.WaitUntilShownAsync();
-        await Phone.BaconReader.Main.LeftMenu.ClickAsync(new MenuEntry.Settings());
-        await Phone.BaconReader.Settings.WaitUntilShownAsync(new SettingsSection.Patches());
-        await Phone.BaconReader.Settings.ClickAsync(new SettingsSection.Patches());
-        await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync();
-        await Phone.BaconReader.PatchesSettings.ClickAsync(new SettingsPage.ImagesAndVideos());
-        await Phone.BaconReader.PatchesSettings.WaitUntilPageShownAsync(new SettingsPage.ImagesAndVideos());
-        await Phone.BaconReader.PatchesSettings.TickAsync(new PatchSetting.FullScreenButton());
-        await Phone.BaconReader.GoBackToThePostsAsync();
-        await Phone.BaconReader.Main.Posts.ClickPostAsync("Watch this");
-        await Phone.BaconReader.Detail.WaitUntilShownAsync();
-        await Phone.BaconReader.Detail.PostMedia.WaitUntilVideoPlaysAsync();
-
-        // Then
-        var withoutButton = await Phone.BaconReader.Detail.PostMedia.ReadAsync();
-        Asserting.That(withoutButton).PlaysItsVideo();
-        Asserting.That(withoutButton).ShowsNoFullScreen();
     }
 }
