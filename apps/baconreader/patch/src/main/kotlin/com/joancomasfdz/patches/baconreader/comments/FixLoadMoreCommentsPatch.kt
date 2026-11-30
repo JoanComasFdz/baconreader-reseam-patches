@@ -3,10 +3,13 @@
 
 package com.joancomasfdz.patches.baconreader.comments
 
+import app.reseam.patch.after
 import app.reseam.patch.before
+import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
+import app.reseam.patch.point
 import com.joancomasfdz.baconreader.comments.bindings.MoreChildrenFallback
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
 import com.joancomasfdz.patches.baconreader.core.BACONREADER
@@ -28,6 +31,7 @@ val fixLoadMoreComments =
             getMoreChildren.before {
                 param(4).assign(MoreChildrenFallback.guard(param(0), param(1), param(2), param(4)))
             }
+            moreTextSet.after { MoreChildrenFallback.dropZeroCount(thisObject.field(moreText)) }
         }
     }
 
@@ -39,3 +43,13 @@ private val loadMore = klass("com.onelouder.baconreader.data.ThreadManager").met
 // listener).
 private val getMoreChildren =
     klass("com.onelouder.baconreader.reddit.RedditApi").method("getMoreChildren")
+
+private val moreHolder = klass("com.onelouder.baconreader.adapters.MoreHolder")
+
+// The "load more comments" row's text.
+private val moreText = moreHolder.field("textView")
+
+// updateView(item) sets the row's text, "load more comments (<count> replies)", or "continue this
+// thread" 10 levels deep: textView.setText(text).
+private val moreTextSet =
+    moreHolder.method("updateView").point("moreTextSet") { invokeVirtual { name("setText") } }

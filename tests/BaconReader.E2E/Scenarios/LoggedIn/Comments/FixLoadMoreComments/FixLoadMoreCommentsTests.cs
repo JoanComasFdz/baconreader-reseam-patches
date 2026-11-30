@@ -43,10 +43,10 @@ public sealed class FixLoadMoreCommentsTests : BaseE2E
           Then the comments end with "Comment 560"
           When I go back to the posts
           And I tap the post "Deep thread"
-          # Reddit cut the thread under "Level 8". BaconReader shows "continue this thread" only 10 levels deep, and
-          # "load more comments" above that.
-          Then the comment "Level 8" shows "load more comments (0 replies)"
-          When I tap "load more comments (0 replies)"
+          # Reddit cut the thread under "Level 8", with no count of its replies. BaconReader shows "continue this thread"
+          # only 10 levels deep, and "load more comments" above that.
+          Then the comment "Level 8" shows "load more comments"
+          When I tap "load more comments"
           Then the comment "Level 8" shows the reply "Level 9"
           When I scroll to the end of the comments
           Then the comments end with "Level 14"
@@ -98,16 +98,16 @@ public sealed class FixLoadMoreCommentsTests : BaseE2E
         // When
         await Phone.BaconReader.GoBackToThePostsAsync();
         await Phone.BaconReader.Main.Posts.ClickPostAsync("Deep thread");
-        await Phone.BaconReader.Detail.Comments.WaitUntilLoadMoreShownAsync("load more comments (0 replies)");
+        await Phone.BaconReader.Detail.Comments.WaitUntilLoadMoreShownAsync("load more comments");
 
         // Then
-        // Reddit cut the thread under "Level 8". BaconReader shows "continue this thread" only 10 levels deep, and
-        // "load more comments" above that.
+        // Reddit cut the thread under "Level 8", with no count of its replies. BaconReader shows "continue this thread"
+        // only 10 levels deep, and "load more comments" above that.
         var cut = await Phone.BaconReader.Detail.Comments.ReadShownAsync();
-        Asserting.That(cut).ShowsLoadMore("Level 8", "load more comments (0 replies)");
+        Asserting.That(cut).ShowsLoadMore("Level 8", "load more comments");
 
         // When
-        await Phone.BaconReader.Detail.Comments.ClickLoadMoreAsync("load more comments (0 replies)");
+        await Phone.BaconReader.Detail.Comments.ClickLoadMoreAsync("load more comments");
         await Phone.BaconReader.Detail.Comments.WaitUntilCommentShownAsync("Level 9");
 
         // Then

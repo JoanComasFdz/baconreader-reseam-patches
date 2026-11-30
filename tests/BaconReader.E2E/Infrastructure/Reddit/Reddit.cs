@@ -245,7 +245,8 @@ public sealed partial class Reddit(RedditWorld world)
     /// <summary>
     /// "Reddit cuts comment threads &lt;levels&gt; levels deep, with "continue this thread"": a post's thread and a
     /// comment's, counted from their top. Under the last level, Reddit's "continue this thread": a <c>more</c> with no
-    /// children, which BaconReader shows as "load more comments (0 replies)" less than 10 levels deep.
+    /// children, which BaconReader shows as "load more comments (0 replies)" less than 10 levels deep ("load more
+    /// comments" with Fix load more comments).
     /// </summary>
     public void CutsCommentThreadsLevelsDeep(int levels) => world.ThreadDepth = levels;
 

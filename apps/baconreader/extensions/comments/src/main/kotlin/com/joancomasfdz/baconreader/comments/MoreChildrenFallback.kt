@@ -7,6 +7,7 @@ package com.joancomasfdz.baconreader.comments
 
 import android.content.Context
 import android.util.Log
+import android.widget.TextView
 import app.reseam.runtime.Export
 import com.onelouder.baconreader.connectivity.Tasks
 import com.onelouder.baconreader.data.ThreadKey
@@ -63,6 +64,20 @@ fun guard(
     loadingThread = null
     if (context == null || linkId == null || listener == null || more == null) return listener
     return Guarded(context, linkId, sort, more, threadKey, listener)
+}
+
+/** What BaconReader adds to "load more comments" for a "more" with no count. */
+private const val ZERO_COUNT = " (0 replies)"
+
+/**
+ * Called after MoreHolder.updateView sets the "load more comments" row's text: drops " (0
+ * replies)". Reddit sends no count where it cuts a deep thread ("continue this thread"), though
+ * replies are there.
+ */
+@Export
+fun dropZeroCount(view: TextView?) {
+    val text = view?.text ?: return
+    if (text.endsWith(ZERO_COUNT)) view.text = text.subSequence(0, text.length - ZERO_COUNT.length)
 }
 
 private class Guarded(
