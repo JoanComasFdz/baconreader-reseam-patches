@@ -207,6 +207,9 @@ public sealed class Explorer : BaseE2E
                 case "comment with spoiler link": Reddit.ThePost(command.Argument(0)).HasACommentThatIsASpoilerLinkingToAnImage(command.Argument(1)); break;
                 case "comments": Reddit.ThePost(command.Argument(0)).HasComments(int.Parse(command.Argument(1), CultureInfo.InvariantCulture)); break;
                 case "reply": Reddit.ThePost(command.Argument(0)).TheComment(Lines(command.Argument(1))).HasAReply(Lines(command.Argument(2))); break;
+                case "nested comments": Reddit.ThePost(command.Argument(0)).HasNestedComments(int.Parse(command.Argument(1), CultureInfo.InvariantCulture)); break;
+                case "cut threads": Reddit.CutsCommentThreadsLevelsDeep(int.Parse(command.Argument(0), CultureInfo.InvariantCulture)); break;
+                case "refuse load more comments": Reddit.RefusesLoadMoreComments(); break;
                 case "comment with image": Reddit.ThePost(command.Argument(0)).HasACommentWithAnImage(command.Argument(1)); break;
                 case "comment with gif": Reddit.ThePost(command.Argument(0)).HasACommentWithAGif(command.Argument(1)); break;
                 case "comment with image link": Reddit.ThePost(command.Argument(0)).HasACommentWithALinkToAnImage(command.Argument(1)); break;
@@ -271,6 +274,7 @@ public sealed record ExplorerCommand(string Text, string Name, IReadOnlyList<str
     [
         "post", "post with flair", "post with silver", "flairs", "post with text", "post with text and image", "comment",
         "comment by", "comment with silver", "comment with table link", "comment with spoiler link", "comments", "reply",
+        "nested comments", "cut threads", "refuse load more comments",
         "comment with image", "comment with gif", "comment with image link",
         "comment with video", "comment with video link", "subscribe", "message", "late comments", "fail posts",
         "refuse posts", "drop posts", "image post", "image post with text", "gif post", "signed thumbnail post", "video post",

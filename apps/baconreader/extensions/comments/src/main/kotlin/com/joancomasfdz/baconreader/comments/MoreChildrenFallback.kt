@@ -97,7 +97,8 @@ private class Guarded(
 
     /**
      * A "more" under a comment: the comment's thread holds the comments it hides, its replies or
-     * further down, which keep their depth below the comment.
+     * further down, which keep their depth below the comment. A "more" with no children is where
+     * Reddit cut a deep thread ("continue this thread"): it hides all the comment's replies.
      */
     private fun loadFromParent(parentId: String, error: String) {
         val wanted = more.children.orEmpty().toSet()
@@ -111,7 +112,8 @@ private class Guarded(
                 return@thread
             }
             val found = ArrayList<Thing>()
-            collect(parent.replies.orEmpty(), wanted, found)
+            if (wanted.isEmpty()) found.addAll(parent.replies.orEmpty())
+            else collect(parent.replies.orEmpty(), wanted, found)
             val depth = depthInThread(parentId) ?: parent.depth
             if (found.isNotEmpty()) {
                 val by = depth - parent.depth
@@ -256,10 +258,6 @@ private fun thing(kind: String, data: ThingData): Thing {
 }
 
 /**
- * Moves a comment, and its replies with it, to [depth]: a thread starts at its own comment, and
- * BaconReader indents a comment by its depth.
- */
-/**
  * The topmost of [replies] and their replies that [wanted] names, in order: comments, with their
  * replies, and "more"s that hide some of them.
  */
@@ -274,6 +272,10 @@ private fun collect(replies: List<Thing>, wanted: Set<String>, found: MutableLis
     }
 }
 
+/**
+ * Moves a comment, and its replies with it, to [depth]: a thread starts at its own comment, and
+ * BaconReader indents a comment by its depth.
+ */
 private fun shift(data: ThingData?, depth: Int) {
     val comment = data as? Comment ?: return
     val by = depth - comment.depth

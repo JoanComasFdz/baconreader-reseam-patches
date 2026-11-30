@@ -90,6 +90,13 @@ public sealed class RedditWorld
     /// </summary>
     public bool BlocksMoreChildren { get; set; }
 
+    /// <summary>
+    /// How many levels deep Reddit sends a comment thread, a post's or a comment's, counted from its top (null, the
+    /// default: every level). Below the last level, Reddit cuts the thread with "continue this thread": a <c>more</c>
+    /// with no children under the last comment it sends.
+    /// </summary>
+    public int? ThreadDepth { get; set; }
+
     /// <summary>The accounts, in the order they were made.</summary>
     public ImmutableArray<Account> Accounts => Read(() => accounts.ToImmutableArray());
 
@@ -150,6 +157,7 @@ public sealed class RedditWorld
             setupWordsRead = 0;
             BlocksLoggedOut = true;
             BlocksMoreChildren = false;
+            ThreadDepth = null;
             // Reddit's ids are base 36; starting at 36^4 makes them five characters, like an old post's.
             nextId = 36L * 36 * 36 * 36;
             nextOrder = 0;
