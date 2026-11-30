@@ -7,6 +7,7 @@ package com.joancomasfdz.baconreader.comments
 
 import android.content.Context
 import android.util.Log
+import android.widget.TextView
 import app.reseam.runtime.Export
 import com.onelouder.baconreader.connectivity.Tasks
 import com.onelouder.baconreader.data.ThreadKey
@@ -65,6 +66,20 @@ fun guard(
     return Guarded(context, linkId, sort, more, threadKey, listener)
 }
 
+/** What BaconReader adds to "load more comments" for a "more" with no count. */
+private const val ZERO_COUNT = " (0 replies)"
+
+/**
+ * Called after MoreHolder.updateView sets the "load more comments" row's text: drops " (0
+ * replies)". Reddit sends no count where it cuts a deep thread ("continue this thread"), though
+ * replies are there.
+ */
+@Export
+fun dropZeroCount(view: TextView?) {
+    val text = view?.text ?: return
+    if (text.endsWith(ZERO_COUNT)) view.text = text.subSequence(0, text.length - ZERO_COUNT.length)
+}
+
 private class Guarded(
     private val context: Context,
     private val linkId: String,
@@ -97,7 +112,8 @@ private class Guarded(
 
     /**
      * A "more" under a comment: the comment's thread holds the comments it hides, its replies or
-     * further down, which keep their depth below the comment.
+     * further down, which keep their depth below the comment. A "more" with no children is where
+     * Reddit cut a deep thread ("continue this thread"): it hides all the comment's replies.
      */
     private fun loadFromParent(parentId: String, error: String) {
         val wanted = more.children.orEmpty().toSet()
@@ -111,7 +127,8 @@ private class Guarded(
                 return@thread
             }
             val found = ArrayList<Thing>()
-            collect(parent.replies.orEmpty(), wanted, found)
+            if (wanted.isEmpty()) found.addAll(parent.replies.orEmpty())
+            else collect(parent.replies.orEmpty(), wanted, found)
             val depth = depthInThread(parentId) ?: parent.depth
             if (found.isNotEmpty()) {
                 val by = depth - parent.depth
@@ -256,10 +273,6 @@ private fun thing(kind: String, data: ThingData): Thing {
 }
 
 /**
- * Moves a comment, and its replies with it, to [depth]: a thread starts at its own comment, and
- * BaconReader indents a comment by its depth.
- */
-/**
  * The topmost of [replies] and their replies that [wanted] names, in order: comments, with their
  * replies, and "more"s that hide some of them.
  */
@@ -274,6 +287,10 @@ private fun collect(replies: List<Thing>, wanted: Set<String>, found: MutableLis
     }
 }
 
+/**
+ * Moves a comment, and its replies with it, to [depth]: a thread starts at its own comment, and
+ * BaconReader indents a comment by its depth.
+ */
 private fun shift(data: ThingData?, depth: Int) {
     val comment = data as? Comment ?: return
     val by = depth - comment.depth
