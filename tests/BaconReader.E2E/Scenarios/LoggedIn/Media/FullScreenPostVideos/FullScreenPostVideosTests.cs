@@ -10,10 +10,10 @@ using JoanComasFdz.AssertingThat;
 namespace BaconReader.E2E.Scenarios.LoggedIn.Media;
 
 /// <summary>
-/// "Full screen post videos": while the controls of a post's video show, "Full screen" in its top right corner shows
-/// it over the whole screen, turned sideways when it's wider than high; "Exit full screen" or Back brings it back to
-/// the post. "Full screen button", on by default, turns the button off. BaconReader shows a post's media in its detail
-/// view only with its own "Show large image" on.
+/// "Full screen post videos": "Full screen" in the top right corner of a post's video shows it over the whole screen,
+/// turned sideways when it's wider than high; "Exit full screen" or Back brings it back to the post. "Full screen
+/// button", on by default, turns the button off. BaconReader shows a post's media in its detail view only with its own
+/// "Show large image" on.
 /// </summary>
 public sealed class FullScreenPostVideosTests : BaseE2E
 {
@@ -153,7 +153,6 @@ public sealed class FullScreenPostVideosTests : BaseE2E
         await Phone.BaconReader.Main.Posts.ClickPostAsync("Watch this");
         await Phone.BaconReader.Detail.WaitUntilShownAsync();
         await Phone.BaconReader.Detail.PostMedia.WaitUntilVideoPlaysAsync();
-        await Phone.BaconReader.Detail.PostMedia.WaitUntilControlsShownAsync();
 
         // Then
         var withoutButton = await Phone.BaconReader.Detail.PostMedia.ReadAsync();

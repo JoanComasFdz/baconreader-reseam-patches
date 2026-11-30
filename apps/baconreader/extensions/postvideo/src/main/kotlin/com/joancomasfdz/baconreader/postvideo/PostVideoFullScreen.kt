@@ -17,8 +17,10 @@ import java.util.WeakHashMap
 
 /*
  * The video of a post's detail view gets the full screen button of a comment's video, over its top
- * right corner while its controls show. PostMediaHandler is also used by the full-screen photo
- * viewer, already full screen, and the browser, which keep their player as it is.
+ * right corner. It always shows: a tap on the post's video pauses or plays it (PostMediaHandler's
+ * own listener), and its controls show only while it's paused. PostMediaHandler is also used by
+ * the full-screen photo viewer, already full screen, and the browser, which keep their player as
+ * it is.
  */
 
 private const val TAG = "PostVideoFullScreen"
@@ -53,7 +55,6 @@ fun addButton(listener: Any?, videoView: PlayerView?, player: SimpleExoPlayer?) 
         val row = VideoFullScreen.buttonRow(context, full)
         page.addView(row, VideoFullScreen.buttonRowParams(context))
         rows[videoView] = row
-        VideoFullScreen.followControls(videoView, row)
     } catch (exception: Exception) {
         ErrorDialog.report(TAG, "Could not add the full screen button", exception)
     }

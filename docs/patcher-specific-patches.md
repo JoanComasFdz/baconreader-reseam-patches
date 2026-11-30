@@ -74,7 +74,7 @@ On the Images and videos page, in the Post videos section:
 |---|---|---|
 | Full screen button | `post_video_full_screen.full_screen_button` | On |
 
-The button shows over the video of a post's detail view, whose `PostMediaHandler` listener is `DetailLinkFragment$6`, while its controls show. The full screen is the one of videos in comments, shared by both patches.
+The button shows over the video of a post's detail view, whose `PostMediaHandler` listener is `DetailLinkFragment$6`, whether its controls show or not: a tap on that video pauses or plays it, and its controls show only while it's paused. The full screen is the one of videos in comments, shared by both patches.
 
 ### Open web pages in the browser settings
 

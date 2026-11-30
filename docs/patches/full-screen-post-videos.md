@@ -6,9 +6,8 @@
 
 A full screen button on a post's video, as on videos in comments.
 
-- While the controls of a post's video show, a full screen button shows in its top right corner. It shows the video
-  over the whole screen, turned sideways when it's wider than high. Back or the button closes the full screen, and the
-  video plays on in the post.
+- A post's video shows a full screen button in its top right corner. It shows the video over the whole screen, turned
+  sideways when it's wider than high. Back or the button closes the full screen, and the video plays on in the post.
 - Videos in the full-screen viewer and the browser don't get the button.
 
 **Settings** (BaconReader → Settings → Patches, under "Images and videos"):
