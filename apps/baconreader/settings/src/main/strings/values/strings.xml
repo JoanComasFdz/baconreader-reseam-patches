@@ -240,6 +240,8 @@
     <string name="patch_reddit_chat_description">Adds Chat to the menu, next to the Inbox, which shows Reddit\'s chat from its mobile website on the main screen. The chat messages Reddit also sends to the inbox are counted next to Chat and notified as chat messages instead.</string>
     <string name="patch_fix_reddit_links">Fix Reddit links</string>
     <string name="patch_fix_reddit_links_description">Opens Reddit\'s share links, and links to galleries, to videos, to posts without their subreddit and to posts on a user\'s profile, in the app instead of its browser.</string>
+    <string name="patch_fix_open_in_browser_and_share">Fix Open in Browser and Share</string>
+    <string name="patch_fix_open_in_browser_and_share_description">Makes \"Open in Browser\" and \"Share\" in BaconReader\'s browser use the page it shows, not the first one.</string>
     <string name="patch_prompt_to_open_reddit_links">Prompt to open Reddit links</string>
     <string name="patch_prompt_to_open_reddit_links_description">Asks once to set up Reddit links to open in BaconReader, which Android doesn\'t let the app do by itself.</string>
     <string name="patch_fix_empty_saved_files">Fix empty saved files</string>
