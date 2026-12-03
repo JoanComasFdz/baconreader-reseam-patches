@@ -26,6 +26,9 @@ public partial record OverflowMenuEntry
     /// <summary>In BaconReader's browser's "More options": opens the page in the phone's browser, or the app for it.</summary>
     public partial record OpenInBrowser;
 
+    /// <summary>In BaconReader's browser's "More options": shares the page's address.</summary>
+    public partial record Share;
+
     /// <summary>In BaconReader's browser's "More options", on a wiki page ("Subreddit wikis"): the find bar.</summary>
     public partial record FindInPage;
 
@@ -35,7 +38,7 @@ public partial record OverflowMenuEntry
 
 public static class OverflowMenuEntryShowing
 {
-    private static readonly OverflowMenuEntry[] Listed = [new OverflowMenuEntry.ListView(), new OverflowMenuEntry.CardView(), new OverflowMenuEntry.ViewSidebar(), new OverflowMenuEntry.Save(), new OverflowMenuEntry.ViewWiki(), new OverflowMenuEntry.OpenInBrowser(), new OverflowMenuEntry.FindInPage()];
+    private static readonly OverflowMenuEntry[] Listed = [new OverflowMenuEntry.ListView(), new OverflowMenuEntry.CardView(), new OverflowMenuEntry.ViewSidebar(), new OverflowMenuEntry.Save(), new OverflowMenuEntry.ViewWiki(), new OverflowMenuEntry.OpenInBrowser(), new OverflowMenuEntry.Share(), new OverflowMenuEntry.FindInPage()];
 
     /// <summary>What the app shows for <paramref name="value"/>.</summary>
     public static string ToShownText(this OverflowMenuEntry value) =>
@@ -46,6 +49,7 @@ public static class OverflowMenuEntryShowing
             save => "Save",
             viewWiki => "View Wiki",
             openInBrowser => "Open in Browser",
+            share => "Share",
             findInPage => "Find in page",
             unlisted => unlisted.Shown);
 

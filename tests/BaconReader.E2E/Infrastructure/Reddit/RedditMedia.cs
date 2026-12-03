@@ -57,6 +57,13 @@ public sealed partial class Reddit
         world.AddPost(subreddit, title, post => post.LinkingToAPageWithAPreview());
 
     /// <summary>
+    /// "Reddit has a link post "&lt;title&gt;" in r/&lt;subreddit&gt; to a page that links to another page": a web page
+    /// whose link "Next page" leads to another web page (<see cref="Reddit.TheNextPageOf"/>).
+    /// </summary>
+    public void HasALinkPostToAPageThatLinksToAnotherPage(string title, string subreddit) =>
+        world.AddPost(subreddit, title, post => post.LinkingToAPageThatLinksToAnotherPage());
+
+    /// <summary>
     /// "Reddit has a link post "&lt;title&gt;" in r/&lt;subreddit&gt; with a preview and no thumbnail": a link to a web
     /// page, with Reddit's preview of it.
     /// </summary>
