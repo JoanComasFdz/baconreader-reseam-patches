@@ -122,6 +122,13 @@
     <string name="comment_search_close">Close search</string>
     <string name="comment_search_loading">LOADING…</string>
     <string name="comment_search_error">Could not load all comments: <xliff:g id="error">%1$s</xliff:g></string>
+    <!-- Subreddit wikis -->
+    <string name="wiki_view">View Wiki</string>
+    <string name="wiki_button">Wiki</string>
+    <string name="wiki_find">Find in page</string>
+    <string name="wiki_find_previous">Previous match</string>
+    <string name="wiki_find_next">Next match</string>
+    <string name="wiki_find_close">Close search</string>
     <!-- Load more comments -->
     <string name="section_load_more_comments">Load more comments</string>
     <string name="comment_limit">Comments to load</string>
@@ -270,6 +277,8 @@
     <string name="patch_show_request_errors_description">Shows the actual error when a Reddit request fails, instead of the message saying that BaconReader stopped working in July 2023.</string>
     <string name="patch_disable_unavailable_sidebar">Disable unavailable sidebar</string>
     <string name="patch_disable_unavailable_sidebar_description">Disables \"View Sidebar\" on Front Page, All, Popular, Friends and multireddits, which have no sidebar.</string>
+    <string name="patch_subreddit_wikis">Subreddit wikis</string>
+    <string name="patch_subreddit_wikis_description">Adds Wiki to a subreddit\'s sidebar and \"View Wiki\" to the post list\'s menu, which open the subreddit\'s wiki in BaconReader\'s browser. Links in a wiki open as they do in a comment, and \"Find in page\" finds a text in the wiki.</string>
     <string name="patch_fix_lost_post_votes">Fix lost post votes</string>
     <string name="patch_fix_lost_post_votes_description">Keeps votes on a post in the post list when they\'re made while its comments load.</string>
     <string name="patch_fix_slide_show">Fix slide show</string>
