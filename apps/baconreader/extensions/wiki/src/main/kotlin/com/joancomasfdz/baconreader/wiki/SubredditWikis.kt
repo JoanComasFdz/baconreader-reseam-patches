@@ -44,12 +44,19 @@ private const val WIKI_ROW_TAG = "baconreader_patches_wiki"
 private const val ICON = "baconreader_patches_wiki"
 private const val BRIDGE = "BaconReaderWikiLinks"
 
+/**
+ * Reddit's website, where wikis are. A whole address in the code, so the e2e tests' "E2E fake
+ * Reddit" moves it to the fake Reddit, as it moves the app's own.
+ */
+private const val SITE = "https://www.reddit.com"
+
 /** The WebView of each open BaconReader browser, which the activity keeps in a private field. */
 private val browsers = WeakHashMap<Activity, WeakReference<WebView>>()
 
 /**
- * Sends taps on links that aren't to a wiki page to the bridge, before Reddit's website opens them
- * itself. Links inside Reddit's web components are found through the event's composed path.
+ * Sends taps on links that aren't to a wiki page, on Reddit or on the page's own site, to the
+ * bridge, before Reddit's website opens them itself. Links inside Reddit's web components are found
+ * through the event's composed path.
  */
 private val LINK_SCRIPT =
     """
@@ -63,7 +70,7 @@ private val LINK_SCRIPT =
         if (!node || node.tagName !== 'A' || !node.href) continue;
         var url; try { url = new URL(node.href, location.href); } catch (e) { return; }
         if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
-        if (/(^|\.)reddit\.com$/i.test(url.hostname)
+        if ((/(^|\.)reddit\.com$/i.test(url.hostname) || url.hostname === location.hostname)
             && /^\/r\/[^\/]+\/wiki(\/|$)/i.test(url.pathname)) return;
         event.preventDefault(); event.stopImmediatePropagation();
         BaconReaderWikiLinks.open(url.href);
@@ -379,9 +386,8 @@ private class WikiLinks(private val view: WebView) {
 
 private fun openWiki(context: Context, subreddit: String) {
     val wiki =
-        Uri.Builder()
-            .scheme("https")
-            .authority("www.reddit.com")
+        Uri.parse(SITE)
+            .buildUpon()
             .appendPath("r")
             .appendPath(subreddit)
             .appendPath("wiki")
@@ -400,7 +406,11 @@ private fun isWikiPage(url: String?): Boolean {
     if (url == null) return false
     val uri = Uri.parse(url)
     val host = uri.host ?: return false
-    if (host != "reddit.com" && !host.endsWith(".reddit.com")) return false
+    val reddit =
+        host == "reddit.com" ||
+            host.endsWith(".reddit.com") ||
+            host.equals(Uri.parse(SITE).host, ignoreCase = true)
+    if (!reddit) return false
     val segments = uri.pathSegments
     return segments.size >= 3 && segments[0] == "r" && segments[2] == "wiki"
 }
