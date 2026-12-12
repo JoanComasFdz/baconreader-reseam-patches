@@ -41,6 +41,7 @@ public sealed class RedditWorld
         Bluesky = new Bluesky(this);
         Imgflip = new Imgflip(this);
         Chat = new ChatPage(this);
+        Wiki = new Wiki(this);
         Reset();
     }
 
@@ -67,6 +68,9 @@ public sealed class RedditWorld
 
     /// <summary>Reddit's chat, which the fake answers with a plain page of its own: its links.</summary>
     public ChatPage Chat { get; }
+
+    /// <summary>Subreddits' wikis, which the fake answers with plain pages of its own: their lines and links.</summary>
+    public Wiki Wiki { get; }
 
     /// <summary>Guards the world: the server answers on its own threads while a test builds.</summary>
     internal object Sync { get; } = new();
@@ -147,6 +151,7 @@ public sealed class RedditWorld
             Bluesky.Reset();
             Imgflip.Reset();
             Chat.Reset();
+            Wiki.Reset();
             LoginPage = new LoginPageOptions();
             loginAtStart = null;
             accountsBeforeScenario = 0;
