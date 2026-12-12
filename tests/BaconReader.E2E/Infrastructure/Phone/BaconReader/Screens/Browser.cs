@@ -136,6 +136,10 @@ public sealed class BrowserFindBar(AndroidDriver driver)
             "Find in page finishing");
     }
 
+    /// <summary>Waits until the keyboard is up for the field, as the find bar brings it up when it opens.</summary>
+    public Task WaitUntilKeyboardShownAsync() =>
+        Waiting.UntilAsync(driver.IsKeyboardShown, TimeSpan.FromSeconds(10), "The keyboard, for the find bar's field");
+
     /// <summary>Waits until the find bar is closed.</summary>
     public Task WaitUntilClosedAsync() =>
         Waiting.UntilAsync(() => !driver.FindElements(Field).Any(field => field.Displayed), TimeSpan.FromSeconds(10), "The find bar closing");

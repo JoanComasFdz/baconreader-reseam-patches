@@ -65,6 +65,8 @@ public sealed class SubredditWikisTests : BaseE2E
           Then the find bar is gone
           When I tap "More options" in the toolbar
           And I tap "Find in page"
+          # The keyboard is up for the field: the first Back hides it.
+          And I tap Back
           And I tap Back
           # Back closes the find bar before it leaves the page.
           Then the find bar is gone
@@ -215,6 +217,8 @@ public sealed class SubredditWikisTests : BaseE2E
         await Phone.BaconReader.Browser.MoreOptions.WaitUntilEntryShownAsync(new OverflowMenuEntry.FindInPage());
         await Phone.BaconReader.Browser.MoreOptions.ClickAsync(new OverflowMenuEntry.FindInPage());
         await Phone.BaconReader.Browser.FindBar.WaitUntilShownAsync();
+        await Phone.BaconReader.Browser.FindBar.WaitUntilKeyboardShownAsync();
+        await Phone.GoBackAsync();
         await Phone.GoBackAsync();
         await Phone.BaconReader.Browser.FindBar.WaitUntilClosedAsync();
 
