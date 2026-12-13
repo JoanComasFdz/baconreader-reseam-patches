@@ -757,10 +757,8 @@ internal object CommentImages {
         slot.layoutParams = slotLayoutParams(textView, ViewGroup.LayoutParams.WRAP_CONTENT)
 
         // The image starts empty (0x0) and grows when Glide sets it.
-        val imageView = ImageView(context)
+        val imageView = TextImageView(context)
         imageView.id = viewId(context, image.fullUrl)
-        imageView.adjustViewBounds = true
-        imageView.scaleType = ImageView.ScaleType.FIT_START
         slot.addView(
             imageView,
             FrameLayout.LayoutParams(
@@ -926,11 +924,12 @@ internal object CommentImages {
 
     /**
      * Collapsed: fits a 200x200dp box. Expanded: full width, keeping the aspect ratio, at most 80%
-     * of the screen height. The placeholder gets the size the image will have.
+     * of the screen height, a taller image cut at its bottom. The placeholder gets the size the
+     * image will have.
      */
     private fun applySize(
         slot: FrameLayout,
-        imageView: ImageView,
+        imageView: TextImageView,
         placeholder: FrameLayout,
         image: ImageRef,
         expanded: Boolean,
@@ -946,6 +945,7 @@ internal object CommentImages {
         imageView.layoutParams.width = width
         imageView.maxWidth = if (expanded) Int.MAX_VALUE else collapsedSize
         imageView.maxHeight = if (expanded) expandedMaxHeight else collapsedSize
+        imageView.fillsWidth = expanded
 
         val placeholderParams = placeholder.layoutParams
         if (expanded) {
@@ -988,6 +988,12 @@ internal object CommentImages {
         }
 
     /**
+     * The widest an image of a text is loaded: the screen's width, which it fills when expanded. A
+     * tall image keeps its whole height, so it can be drawn at that width and cut at its bottom.
+     */
+    private fun maxWidth(slot: View): Int = slot.resources.displayMetrics.widthPixels
+
+    /**
      * Downloads the image with a progress bar, then shows it. When the download fails, Glide loads
      * it instead. [thumbnailUrl] is an image shown until the image is loaded, or null.
      */
@@ -1028,6 +1034,7 @@ internal object CommentImages {
                                     loadUrl()
                                 }
                             },
+                            maxWidth(slot),
                         )
                     } catch (exception: Exception) {
                         ErrorDialog.report(TAG, "Could not show the image", exception)
@@ -1042,7 +1049,7 @@ internal object CommentImages {
                 private fun loadUrl() {
                     if (removedSlots.containsKey(slot)) return
                     try {
-                        GlideUtils.load(imageView, url, thumbnailUrl, callback)
+                        GlideUtils.load(imageView, url, thumbnailUrl, callback, maxWidth(slot))
                     } catch (exception: Exception) {
                         ErrorDialog.report(TAG, "Could not load the image", exception)
                     }

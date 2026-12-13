@@ -16,6 +16,7 @@ import com.bumptech.glide.RequestManager
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.HttpException
 import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import java.io.File
@@ -68,16 +69,42 @@ object GlideUtils {
 
     /**
      * Loads an image into the view. [thumbnailUrl] is shown until the image is loaded. [callback]
-     * is called when the image is ready or failed to load.
+     * is called when the image is ready or failed to load. With a [maxWidth], the image is loaded
+     * at most that wide and [MAX_HEIGHT] high, never larger than it is, keeping its aspect ratio,
+     * and the view's scale type doesn't transform it: the view draws it as it chooses.
      */
-    fun load(imageView: ImageView, url: String, thumbnailUrl: String?, callback: LoadCallback?) {
-        load(imageView, { it.load(url) }, thumbnailUrl, callback, Any(), 1)
+    fun load(
+        imageView: ImageView,
+        url: String,
+        thumbnailUrl: String?,
+        callback: LoadCallback?,
+        maxWidth: Int = 0,
+    ) {
+        load(imageView, { sized(it.load(url), maxWidth) }, thumbnailUrl, callback, Any(), 1)
     }
 
     /** Loads a downloaded image into the view, like [load] with a URL. */
-    fun load(imageView: ImageView, file: File, thumbnailUrl: String?, callback: LoadCallback?) {
-        load(imageView, { it.load(file) }, thumbnailUrl, callback, Any(), 1)
+    fun load(
+        imageView: ImageView,
+        file: File,
+        thumbnailUrl: String?,
+        callback: LoadCallback?,
+        maxWidth: Int = 0,
+    ) {
+        load(imageView, { sized(it.load(file), maxWidth) }, thumbnailUrl, callback, Any(), 1)
     }
+
+    // The tallest an image is loaded with a maximum width: a tall screenshot at a screen's width
+    // stays under the size Android refuses to draw (100 MB) and the GPU's texture limit.
+    private const val MAX_HEIGHT = 8192
+
+    private fun sized(builder: RequestBuilder<Drawable>, maxWidth: Int): RequestBuilder<Drawable> =
+        if (maxWidth <= 0) builder
+        else
+            builder
+                .override(maxWidth, MAX_HEIGHT)
+                .downsample(DownsampleStrategy.CENTER_INSIDE)
+                .dontTransform()
 
     private fun load(
         imageView: ImageView,

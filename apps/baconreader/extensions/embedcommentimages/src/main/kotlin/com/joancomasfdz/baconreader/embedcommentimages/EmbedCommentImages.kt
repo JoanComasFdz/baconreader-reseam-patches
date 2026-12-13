@@ -44,11 +44,13 @@ fun embedPostText(textView: TextView?) {
 
 /**
  * Called right after BaconReader sets the text of an image, GIF or video post, under its media. Its
- * images start at full width.
+ * images start at full width, and it scrolls with them in a part of the height, so the media keeps
+ * the rest.
  */
 @Export
 fun embed(textView: TextView?) {
     if (textView == null) return
+    PostMediaText.makeScrollable(textView)
     CommentImages.markPostText(textView)
     CommentImages.embed(textView, null)
 }
