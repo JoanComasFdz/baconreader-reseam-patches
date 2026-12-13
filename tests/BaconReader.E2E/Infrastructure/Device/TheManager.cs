@@ -15,8 +15,12 @@ public static class TheManager
     /// <summary>Reseam Manager's package.</summary>
     public const string Package = "app.reseam.manager";
 
-    /// <summary>The version the Manager scenarios play with, whose screens their Gherkins quote.</summary>
-    public const string Version = "1.0.1";
+    /// <summary>
+    /// The version the Manager scenarios play with, whose screens their Gherkins quote: 1.7.0, as 1.8.0 crashes when "Add"
+    /// adds a source to a Manager just installed (2026-12-13: "File does not exist: …/files/bundles/.staging-….reseam").
+    /// reseam.app's file server keeps only 1.6.0 and later.
+    /// </summary>
+    public const string Version = "1.7.0";
 
     /// <summary>Where the clean APK is on the phone: what the scenario picks in Android's file picker.</summary>
     public const string ApkInDownloads = "/sdcard/Download/BaconReaderPremium-6.1.4.apk";

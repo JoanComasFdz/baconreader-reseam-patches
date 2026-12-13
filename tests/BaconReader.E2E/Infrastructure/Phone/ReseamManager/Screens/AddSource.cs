@@ -8,14 +8,18 @@ namespace BaconReader.E2E.Infrastructure.Phone.ReseamManager.Screens;
 /// <summary>
 /// Reseam Manager's page of a patch source it hasn't added, which a link opens: its name ("baconreader-patches"), "It's
 /// signed by a key you haven't seen before. Only add patches from people you trust.", its "Version", where its updates
-/// come from, its signing key, its apps and patches, and "Add", which adds it and goes back to the app that opened the
-/// link (Reseam Manager 1.0; 0.41 asked "Add baconreader-patches?" in a sheet, then showed the source's page).
+/// come from, its signing key, its apps and patches, and "Add", which adds it and shows the source's page, "Use this patch
+/// source" on, once it downloaded the source (Reseam Manager 1.7; 1.0 went back to the app that opened the link, and 0.41
+/// asked "Add baconreader-patches?" in a sheet).
 /// </summary>
 public sealed class AddSource(AndroidDriver driver)
 {
     // The warning: the page shows it as soon as it read the source.
     private static readonly OpenQA.Selenium.By Warning = Locate.TextContaining("Only add patches from people you trust.");
     private static readonly OpenQA.Selenium.By Add = Locate.Text("Add");
+
+    // The source's page lists its patches, with a search box, once Reseam Manager downloaded and added the source.
+    private static readonly OpenQA.Selenium.By Added = Locate.Text("Search patches");
 
     /// <summary>Waits until the page shows the source.</summary>
     public Task WaitUntilShownAsync() =>
@@ -30,11 +34,14 @@ public sealed class AddSource(AndroidDriver driver)
             return new PatchSourceSnapshot(lines.FirstOrDefault(), version);
         });
 
-    /// <summary>Taps "Add", and waits until Reseam Manager added the source: the page is gone.</summary>
+    /// <summary>
+    /// Taps "Add", and waits until Reseam Manager added the source: its page lists its patches. Leaving it sooner, while it
+    /// still downloads the source, leaves the source out.
+    /// </summary>
     public async Task ClickAddAsync()
     {
         await OnScreen.PressAsync(driver, Add);
-        await Waiting.UntilAsync(() => driver.FindElements(Warning).Count == 0, TimeSpan.FromSeconds(30), "Reseam Manager adding \"baconreader-patches\"");
+        await Waiting.UntilShownAsync(driver, Added, TimeSpan.FromSeconds(30), "Reseam Manager adding \"baconreader-patches\"");
     }
 }
 
