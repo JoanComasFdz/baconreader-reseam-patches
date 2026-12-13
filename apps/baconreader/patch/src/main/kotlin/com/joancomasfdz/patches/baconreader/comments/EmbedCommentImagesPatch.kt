@@ -75,6 +75,8 @@ val embedCommentImages =
             resources.addId("baconreader_patches_album_counter")
             // The copies of a text that show what follows each of its media links.
             resources.addId("baconreader_patches_text_after_media")
+            // The scroll of an image, GIF or video post's text, under its media.
+            resources.addId("baconreader_patches_post_media_text")
 
             // The images are shown instead of the "GIF" link the app puts in place of the <img>.
             gate(EmbedCommentImagesSettings.showImages) { handleGifLink.alwaysReturn() }
@@ -99,7 +101,8 @@ val embedCommentImages =
             // row is put in a column where its images go under the text.
             cardPostRow.redirectTo(EmbedCommentImages.inflateCardText)
             cardPostText.after { EmbedCommentImages.embedPostText(capture("textView")) }
-            // Image, GIF and video posts show their text under the media.
+            // Image, GIF and video posts show their text under the media, in a scroll that leaves
+            // the media most of the height.
             postMediaText.after { EmbedCommentImages.embed(capture("textView")) }
         }
     }

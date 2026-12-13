@@ -26,6 +26,14 @@ public sealed partial class Reddit
     public void HasAnImagePostWithParagraphs(string title, string subreddit, int count) =>
         HasAnImagePostWithTheText(title, subreddit, string.Join("\n\n", Enumerable.Range(1, count).Select(number => $"Paragraph {number}")));
 
+    /// <summary>
+    /// "Reddit has an image post "&lt;title&gt;" in r/&lt;subreddit&gt; with the text "&lt;text&gt;" and a tall image": a
+    /// JPEG uploaded to i.redd.it, and as its body <paramref name="text"/> and then an image uploaded in it, five times
+    /// taller than wide.
+    /// </summary>
+    public void HasAnImagePostWithTheTextAndATallImage(string title, string subreddit, string text) =>
+        world.AddPost(subreddit, title, post => post.WithImage().SayingWithAnImage(text, MediaAsset.TallJpeg));
+
     /// <summary>"Reddit has a GIF post "&lt;title&gt;" in r/&lt;subreddit&gt;": a GIF uploaded to i.redd.it.</summary>
     public void HasAGifPost(string title, string subreddit) => world.AddPost(subreddit, title, post => post.WithGif());
 

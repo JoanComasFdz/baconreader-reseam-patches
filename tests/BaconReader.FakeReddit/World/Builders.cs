@@ -218,6 +218,17 @@ public sealed class PostBuilder
     }
 
     /// <summary>
+    /// Its text, <paramref name="markdown"/> and then an image uploaded in it (<see cref="WithTextAndImage"/>), kept with
+    /// its link: an image, GIF or video post whose body shows an image, as Reddit sends one.
+    /// </summary>
+    public PostBuilder SayingWithAnImage(string markdown, MediaAsset image)
+    {
+        var uploaded = UploadedMedia.Upload(world, image);
+        Post.Media[uploaded.Id] = uploaded;
+        return Saying($"{markdown}\n\n{RedditMarkdown.UploadedImageUrl(world.BaseUrl, uploaded)}");
+    }
+
+    /// <summary>
     /// A text post that starts with an image uploaded in it, as Reddit sends one (<see cref="WithTextAndImage"/>), and then
     /// says <paramref name="markdown"/>: its preview's bare link is the first thing in its text. A PNG unless
     /// <paramref name="image"/> says otherwise.

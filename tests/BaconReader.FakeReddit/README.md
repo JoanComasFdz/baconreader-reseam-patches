@@ -82,7 +82,7 @@ world.LoginPage.ShowCookieBanner = true;
   get the answer the world gave when they came, late: a vote made meanwhile isn't in it. BaconReader's Reddit requests
   have no timeout, so a delay alone never fails one.
 - `AddMedia(path, contentType, bytes)` serves any file; `MediaAsset` holds the small ones it ships: a GIF, a bigger one
-  (`LargeGif`, 0.4 MB), a JPEG, a PNG, an MP4 with an audio track (two seconds, and `LongMp4`, ten), a ten-second video
+  (`LargeGif`, 0.4 MB), a JPEG, a tall JPEG (`TallJpeg`, 320×1600), a PNG, an MP4 with an audio track (two seconds, and `LongMp4`, ten), a ten-second video
   as DASH and HLS playlists and their video and sound renditions (and playlists without the sound), and a web page whose
   script asks for the page again with `?script=ran` once it runs. `AddVideoWithoutPost()` serves one that no post has, whose `/video/<id>` is a 404. `AddRedditVideo(id)` serves a video as v.redd.it
   does.

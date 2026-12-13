@@ -27,6 +27,9 @@ public sealed class Detail(AndroidDriver driver)
     private static readonly By PostTitle = Locate.AppId("title");
     private static readonly By PostSubtext = Locate.AppId("subtext");
     private static readonly By HeaderThumbnail = Locate.AppId("thumbnail");
+    // The link button of the post's action bar at the bottom: "Open web pages in the browser" labels it, as BaconReader
+    // gives it no label.
+    private static readonly By OpenLinkButton = Locate.Description("Open link");
 
     /// <summary>A text post's text, under its title.</summary>
     public PostText PostText { get; } = new(driver);
@@ -104,6 +107,9 @@ public sealed class Detail(AndroidDriver driver)
     public Task ClickHeaderThumbnailAsync() =>
         OnScreen.PressAsync(driver, () => driver.FindElement(Header).FindElement(HeaderThumbnail));
 
+    /// <summary>Taps "Open link" in the post's action bar at the bottom, which opens the post's link: an image post's image.</summary>
+    public Task ClickOpenLinkAsync() => OnScreen.PressAsync(driver, OpenLinkButton);
+
     /// <summary>Taps Android's Back, which closes the post and goes back to where it was opened from.</summary>
     public Task ClickBackAsync() => OnScreen.PressBackAsync(driver);
 
@@ -176,6 +182,20 @@ public sealed class PostText(AndroidDriver driver)
             {
                 Parts = [.. texts.Select(part => new PostTextPart(part.Text.Trim(), part.Bounds))],
             };
+        });
+
+    /// <summary>
+    /// Whether the first image of the post's text is drawn across the text's width, to the right edge of its view: a tall
+    /// image shrunk to the view's height leaves its right part empty. The view is as wide either way, so this reads a
+    /// screenshot (E2E-TEST-CODE-RULES.md, rule d).
+    /// </summary>
+    public Task<ImageDrawingSnapshot> ReadImageDrawingAsync() =>
+        OnScreen.ReadAsync(driver, () =>
+        {
+            var screen = ScreenSnapshot.Take(driver);
+            var text = Texts(screen).FirstOrDefault() ?? throw new InvalidOperationException("The post shows no text.");
+            var image = Images(screen).FirstOrDefault() ?? throw new InvalidOperationException("The post's text shows no image.");
+            return ImageDrawing.Read(driver, image.Bounds, text.Bounds);
         });
 
     /// <summary>What the tables of the post's text show.</summary>
