@@ -24,12 +24,12 @@ public sealed class ReseamManagerApp(AndroidDriver driver)
     /// <summary>"BaconReader Premium is ready", once it patched the app: "Install", then "Open".</summary>
     public Ready Ready { get; } = new(driver);
 
-    // The source's page, which "Add" sometimes leaves open.
+    // The source's page, which "Add" leaves open.
     private static readonly OpenQA.Selenium.By SourcePage = Locate.Text("Use this patch source");
 
     /// <summary>
-    /// Opens Reseam Manager, as tapping its icon does, on its home screen: the back arrow closes the source's page when
-    /// "Add" left it open, as a user does to get to "Pick an APK".
+    /// Opens Reseam Manager, as tapping its icon does, on its home screen: the back arrow closes the source's page, which
+    /// "Add" leaves open, as a user does to get to "Pick an APK".
     /// </summary>
     public async Task OpenAsync()
     {
