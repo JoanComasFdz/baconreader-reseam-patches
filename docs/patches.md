@@ -36,6 +36,7 @@ What broke since 2023.
 | [Improve post media loading](patches/improve-post-media-loading.md) | Post media shows how far its download is, galleries open faster, and you choose which link post pages run JavaScript. |
 | [Show tables](patches/show-tables.md) | Tables in comments and posts show as a grid of rows and columns. |
 | [Markdown editor](patches/markdown-editor.md) | A big text box with Reddit's formats above it and a character counter, for comments, replies, edits, messages and |
+| [Subreddit wikis](patches/subreddit-wikis.md) | A subreddit's wiki opens from its sidebar and from the post list's menu, and "Find in page" finds a text in it. |
 | [Search comments](patches/search-comments.md) | A search button on posts finds the comments with a text or a user name. |
 | [Load more comments](patches/load-more-comments.md) | Posts open with up to 500 comments, and fewer "load more comments" to tap. |
 | [Show user avatars](patches/show-user-avatars.md) | The author's avatar shows before the name, as on Reddit's website. |
