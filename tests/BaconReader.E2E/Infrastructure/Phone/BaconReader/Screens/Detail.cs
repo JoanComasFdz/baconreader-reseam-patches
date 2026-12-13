@@ -461,21 +461,40 @@ public sealed class Comments(AndroidDriver driver)
 
     /// <summary>
     /// Swipes the Imgur album of the comment "<paramref name="text"/>" to the left, from three quarters of its width to
-    /// a quarter, in ten moves: it shows its next image. The album takes a drag only once it has seen it move sideways,
-    /// so a swipe of one move, Appium's own, leaves it where it was.
+    /// a quarter, as <see cref="E2EDevice.Swipe"/> says (by default in ten moves): it shows its next image. The album
+    /// takes a drag only once it has seen it move sideways, so a swipe of one move, Appium's own, leaves it where it was.
     /// </summary>
     public Task SwipeAlbumAsync(string text)
     {
-        var bounds = Rectangle.Empty;
+        var found = Rectangle.Empty;
+        var style = E2EDevice.Swipe;
         return OnScreen.TouchAtAsync(
             driver,
             () =>
             {
-                bounds = Media.In(FindCommentOrFail(Screen(), text), Media.Album).First().Bounds;
-                return new Point(bounds.Left + (bounds.Width * 3 / 4), bounds.Top + (bounds.Height / 2));
+                found = AlbumOf(text);
+                return new Point(found.Left + (found.Width * 3 / 4), found.Top + (found.Height / 2));
             },
-            from => Swipe(from, new Point(bounds.Left + (bounds.Width / 4), from.Y), [.. Enumerable.Repeat(TimeSpan.FromMilliseconds(20), 10)]));
+            _ =>
+            {
+                // The album is found again right before the swipe: a recording shows the ring first, for a while, and
+                // the run's log tells whether the album moved meanwhile (a list still settling).
+                var bounds = AlbumOf(text);
+                RunLog.Swiped($"the album of the comment \"{text}\"", style, found, bounds);
+                var from = new Point(bounds.Left + (bounds.Width * 3 / 4), bounds.Top + (bounds.Height / 2));
+                var to = new Point(bounds.Left + (bounds.Width / 4), from.Y);
+                if (style.Input)
+                {
+                    OnScreen.InputSwipe(driver, from, to, style.Each);
+                }
+                else
+                {
+                    Swipe(from, to, [.. Enumerable.Repeat(style.Each, style.Moves)]);
+                }
+            });
     }
+
+    private Rectangle AlbumOf(string text) => Media.In(FindCommentOrFail(Screen(), text), Media.Album).First().Bounds;
 
     /// <summary>Waits until the Imgur album of the comment "<paramref name="text"/>" shows the counter <paramref name="counter"/>.</summary>
     public Task WaitUntilAlbumCounterShownAsync(string text, string counter) =>
