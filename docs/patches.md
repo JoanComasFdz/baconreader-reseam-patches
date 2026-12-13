@@ -24,6 +24,7 @@ What broke since 2023.
 | [Fix empty saved files](patches/fix-empty-saved-files.md) | Saving a post's media to the device no longer leaves an empty file next to the saved one. |
 | [Fix slide show](patches/fix-slide-show.md) | The Slide Show View fits the screen again, and a long post text scrolls. |
 | [Fix Reddit links](patches/fix-reddit-links.md) | Share links, video links and other Reddit links open in BaconReader instead of its browser. |
+| [Fix Open in Browser and Share](patches/fix-open-in-browser-and-share.md) | "Open in Browser" and "Share" in BaconReader's browser use the page it shows, not the one it opened first. |
 | [Save videos with sound](patches/save-videos-with-sound.md) | Reddit videos saved with "Save to device" keep their sound. |
 | [Show request errors](patches/show-request-errors.md) | A failed Reddit request shows its real error instead of BaconReader's message that it stopped working in July 2023. |
 

@@ -47,6 +47,18 @@ public sealed class Browser(AndroidDriver driver)
     public Task WaitUntilPageShownAsync(string heading) =>
         Waiting.UntilAsync(() => Texts().Contains(heading), TimeSpan.FromSeconds(15), $"BaconReader's browser showing \"{heading}\"");
 
+    /// <summary>
+    /// Waits until the browser shows the page a link post to a page that links to another page links to, by its
+    /// heading.
+    /// </summary>
+    public Task WaitUntilLinkedPageShownAsync() => WaitUntilPageShownAsync(FakeReddit.World.PostBuilder.LinkedPageHeading);
+
+    /// <summary>Waits until the browser shows the page the link "Next page" leads to, by its heading.</summary>
+    public Task WaitUntilNextPageShownAsync() => WaitUntilPageShownAsync(FakeReddit.World.PostBuilder.NextPageHeading);
+
+    /// <summary>Taps the link "Next page" of the page a link post to a page that links to another page links to.</summary>
+    public Task ClickNextPageLinkAsync() => ClickLinkAsync(FakeReddit.World.PostBuilder.NextPageLinkText);
+
     /// <summary>Taps the page's link "<paramref name="text"/>".</summary>
     public Task ClickLinkAsync(string text) =>
         OnScreen.PressAsync(driver, () => driver.FindElement(WebPage).FindElement(Locate.Text(text)));

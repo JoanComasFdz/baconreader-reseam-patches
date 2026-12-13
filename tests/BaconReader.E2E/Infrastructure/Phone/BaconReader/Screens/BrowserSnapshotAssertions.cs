@@ -25,6 +25,14 @@ public static class BrowserSnapshotAssertions
         return that;
     }
 
+    /// <summary>The browser shows the page a link post to a page that links to another page links to, by its heading.</summary>
+    public static AssertingThat<BrowserSnapshot> ShowsTheLinkedPage(this AssertingThat<BrowserSnapshot> that) =>
+        ShowsTheHeading(that, FakeReddit.World.PostBuilder.LinkedPageHeading);
+
+    /// <summary>The browser shows the page the link "Next page" leads to, by its heading.</summary>
+    public static AssertingThat<BrowserSnapshot> ShowsTheNextPage(this AssertingThat<BrowserSnapshot> that) =>
+        ShowsTheHeading(that, FakeReddit.World.PostBuilder.NextPageHeading);
+
     /// <summary>The browser's page doesn't show <paramref name="text"/>.</summary>
     public static AssertingThat<BrowserSnapshot> DoesNotShow(this AssertingThat<BrowserSnapshot> that, string text)
     {
@@ -59,6 +67,13 @@ public static class BrowserSnapshotAssertions
     public static AssertingThat<BrowserFindBarSnapshot> IsGone(this AssertingThat<BrowserFindBarSnapshot> that)
     {
         Assert.False(that.InstanceToAssert.Shown, "The find bar shows, but it was expected to be gone.");
+        return that;
+    }
+
+    private static AssertingThat<BrowserSnapshot> ShowsTheHeading(AssertingThat<BrowserSnapshot> that, string heading)
+    {
+        var shown = that.InstanceToAssert.Texts;
+        Assert.True(shown.Contains(heading), $"BaconReader's browser shows {Listed(shown)}, but the page \"{heading}\" was expected.");
         return that;
     }
 

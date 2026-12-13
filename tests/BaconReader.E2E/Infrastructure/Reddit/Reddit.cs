@@ -306,6 +306,9 @@ public sealed partial class Reddit(RedditWorld world)
     public WebPage ThePageOf(string title) =>
         new(PostTitled(title).Url ?? throw new InvalidOperationException($"The post \"{title}\" links to no page."));
 
+    /// <summary>The web page the link "Next page" of the page the link post "<paramref name="title"/>" links to leads to.</summary>
+    public WebPage TheNextPageOf(string title) => new(PostBuilder.NextPageOf(ThePageOf(title).Address));
+
     /// <summary>The web page the comment "<paramref name="text"/>" links to: its text is the link.</summary>
     public WebPage ThePageTheCommentLinksTo(string text)
     {
