@@ -309,6 +309,13 @@ internal object ImgurAlbum {
 
         private fun canSwipe(): Boolean = (images?.size ?: 0) > 1 && page != null
 
+        /**
+         * Tells the post's pager, which sees each move before the album does, that a sideways drag
+         * on the album is the album's, at its ends too: else a quick swipe, whose first move is
+         * past the pager's slop, turns the post instead.
+         */
+        override fun canScrollHorizontally(direction: Int): Boolean = canSwipe()
+
         override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
             if (!canSwipe()) return false
             when (event.actionMasked) {
