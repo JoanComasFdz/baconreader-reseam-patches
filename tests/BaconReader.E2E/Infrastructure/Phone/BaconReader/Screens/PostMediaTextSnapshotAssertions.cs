@@ -13,7 +13,7 @@ public static class PostMediaTextSnapshotAssertions
     /// <summary>The post's text ends with "...see more": it shows short.</summary>
     public static AssertingThat<PostMediaTextSnapshot> ShowsSeeMore(this AssertingThat<PostMediaTextSnapshot> that)
     {
-        var text = that.InstanceToAssert.Text;
+        var text = that.InstanceToAssert.Text ?? throw new Xunit.Sdk.XunitException($"The post's text doesn't show, but ending with \"{SeeMore}\" was expected.");
         Assert.True(text.EndsWith(SeeMore, StringComparison.Ordinal), $"The post's text shows \"{text}\", but ending with \"{SeeMore}\" was expected.");
         return that;
     }
@@ -21,7 +21,7 @@ public static class PostMediaTextSnapshotAssertions
     /// <summary>The post's text doesn't show "...see more": it shows whole.</summary>
     public static AssertingThat<PostMediaTextSnapshot> DoesNotShowSeeMore(this AssertingThat<PostMediaTextSnapshot> that)
     {
-        var text = that.InstanceToAssert.Text;
+        var text = that.InstanceToAssert.Text ?? throw new Xunit.Sdk.XunitException($"The post's text doesn't show, but without \"{SeeMore}\" was expected.");
         Assert.False(text.Contains(SeeMore, StringComparison.Ordinal), $"The post's text shows \"{text}\", but no \"{SeeMore}\" was expected.");
         return that;
     }

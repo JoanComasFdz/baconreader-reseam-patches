@@ -62,17 +62,17 @@ public sealed class PostMediaText(AndroidDriver driver)
         });
 
     /// <summary>
-    /// What the post's text shows, how many images under it, and where the post's media and the part of the screen the
-    /// text and its images take are, in pixels.
+    /// What the post's text shows (null when it is scrolled off its part of the screen), how many images under it, and
+    /// where the post's media and the part of the screen the text and its images take are, in pixels.
     /// </summary>
     public Task<PostMediaTextSnapshot> ReadAsync() =>
         OnScreen.ReadAsync(driver, () =>
         {
             var screen = ScreenSnapshot.Take(driver);
-            var text = OnThisPost(screen, Text) ?? throw new InvalidOperationException("The post shows no text under its media.");
+            var text = OnThisPost(screen, Text);
             var media = OnThisPost(screen, Media) ?? throw new InvalidOperationException("The post shows no media.");
             var area = OnThisPost(screen, Area) ?? throw new InvalidOperationException("The post's text shows in no scroll of its own.");
-            return new PostMediaTextSnapshot(text.Text.Trim(), Images(screen).Count, media.Bounds, area.Bounds);
+            return new PostMediaTextSnapshot(text?.Text.Trim(), Images(screen).Count, media.Bounds, area.Bounds);
         });
 
     /// <summary>
@@ -98,7 +98,8 @@ public sealed class PostMediaText(AndroidDriver driver)
 }
 
 /// <summary>
-/// What an image, GIF or video post's text under its media shows: its text, how many images under it, and where the
-/// post's media and the part of the screen its text and images take are, in pixels.
+/// What an image, GIF or video post's text under its media shows: its text (null when it is scrolled off its part of the
+/// screen), how many images under it, and where the post's media and the part of the screen its text and images take
+/// are, in pixels.
 /// </summary>
-public sealed record PostMediaTextSnapshot(string Text, int Images, Rectangle Media, Rectangle TextArea);
+public sealed record PostMediaTextSnapshot(string? Text, int Images, Rectangle Media, Rectangle TextArea);
