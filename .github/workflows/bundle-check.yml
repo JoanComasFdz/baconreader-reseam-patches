@@ -32,14 +32,14 @@ jobs:
         run: |
           mkdir -p engine
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
-          curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
+          .github/scripts/retry-download.sh curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
           chmod +x engine/reseam
           engine/reseam bundle keygen --out bundle-signing.key
 
       - name: Build the bundles
         run: |
-          ./gradlew bundle --no-daemon
-          ./gradlew -p e2e-patches bundle --no-daemon
+          .github/scripts/retry-download.sh ./gradlew bundle --no-daemon
+          .github/scripts/retry-download.sh ./gradlew -p e2e-patches bundle --no-daemon
 
       - name: Only the e2e bundle has E2E patches
         run: |

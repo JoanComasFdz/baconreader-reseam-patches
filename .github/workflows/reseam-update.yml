@@ -80,13 +80,13 @@ jobs:
         if: steps.find.outputs.latest
         run: |
           mkdir -p engine
-          curl -fsSL -o engine/reseam "https://cdn.reseam.app/engine/v${{ steps.find.outputs.latest }}/reseam-linux-x64"
+          .github/scripts/retry-download.sh curl -fsSL -o engine/reseam "https://cdn.reseam.app/engine/v${{ steps.find.outputs.latest }}/reseam-linux-x64"
           chmod +x engine/reseam
           echo "${{ secrets.BUNDLE_SIGNING_KEY_B64 }}" | base64 -d > bundle-signing.key
 
       - name: Build the bundle
         if: steps.find.outputs.latest
-        run: ./gradlew bundle --no-daemon
+        run: .github/scripts/retry-download.sh ./gradlew bundle --no-daemon
 
       # Every patch, not only the recommended ones: a patch that no longer applies must stop the release.
       - name: Patch the clean APK
@@ -99,7 +99,7 @@ jobs:
             exit 1
           fi
           mkdir -p patch-check
-          curl -fsSL -o patch-check/clean.apk "$CLEAN_APK_URL"
+          .github/scripts/retry-download.sh curl -fsSL -o patch-check/clean.apk "$CLEAN_APK_URL"
           bundle=build/reseam/baconreader-patches.reseam
           signer=$(engine/reseam bundle list "$bundle" | sed -n 's/^signer: \([0-9a-f]\{64\}\).*/\1/p')
           status=0
