@@ -57,14 +57,14 @@ jobs:
         run: |
           mkdir -p engine
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
-          curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
+          .github/scripts/retry-download.sh curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
           chmod +x engine/reseam
           engine/reseam bundle keygen --out bundle-signing.key
 
       - name: Build the bundles
         run: |
-          ./gradlew bundle --no-daemon
-          ./gradlew -p e2e-patches bundle --no-daemon
+          .github/scripts/retry-download.sh ./gradlew bundle --no-daemon
+          .github/scripts/retry-download.sh ./gradlew -p e2e-patches bundle --no-daemon
 
       - uses: actions/upload-artifact@v7
         with:
@@ -98,7 +98,7 @@ jobs:
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
           bin="$HOME/state/cache/reseam-$version"
           if [ ! -x "$bin" ]; then
-            curl -fsSL -o "$bin.part" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+            .github/scripts/retry-download.sh curl -fsSL -o "$bin.part" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
             chmod +x "$bin.part" && mv "$bin.part" "$bin"
           fi
           echo "E2E_RESEAM=$bin" >> "$GITHUB_ENV"

@@ -54,12 +54,12 @@ jobs:
         run: |
           mkdir -p engine
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
-          curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
+          .github/scripts/retry-download.sh curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
           chmod +x engine/reseam
           echo "${{ secrets.BUNDLE_SIGNING_KEY_B64 }}" | base64 -d > bundle-signing.key
 
       - name: Build the bundle
-        run: ./gradlew bundle -PreleaseTag=$TAG --no-daemon
+        run: .github/scripts/retry-download.sh ./gradlew bundle -PreleaseTag=$TAG --no-daemon
 
       - name: Publish the release
         run: engine/reseam release patches build/reseam/*.reseam --tag $TAG
