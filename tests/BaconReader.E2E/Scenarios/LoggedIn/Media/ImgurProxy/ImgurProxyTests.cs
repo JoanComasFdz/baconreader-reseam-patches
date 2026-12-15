@@ -24,6 +24,7 @@ public sealed class ImgurProxyTests : BaseE2E
         @phone
         Scenario: Imgur proxy loads Imgur's images through the proxy picked in its setting
           Given Reddit has an image post "Imgur photo" in r/e2e whose image is on Imgur
+          And Reddit has an image post "Imgur picture" in r/e2e whose image is on Imgur
           And Reddit has an image post "Reddit photo" in r/e2e
           And BaconReader is patched with every patch
           And the test account is logged in
@@ -60,23 +61,25 @@ public sealed class ImgurProxyTests : BaseE2E
           And I tap "Imgur proxy"
           And I select "Custom"
           And I go back to the posts
-          And I tap the thumbnail of "Imgur photo"
-          Then BaconReader shows the image of "Imgur photo"
+          # Another of Imgur's images: BaconReader keeps the ones it loaded, and wouldn't ask for "Imgur photo" again.
+          And I tap the thumbnail of "Imgur picture"
+          Then BaconReader shows the image of "Imgur picture"
           # On the setup page: the fake image proxy records what BaconReader asked it for.
-          And the custom image proxy served the image of "Imgur photo"
+          And the custom image proxy served the image of "Imgur picture"
           When I tap "More options" in the toolbar
           And I tap "Save"
           And I tap "SAVE TO DEVICE" on "Where do you want to save?"
           And I tap "OPEN" on "Image storage location"
           And I choose the folder Downloads/BaconReader
           # "Save" downloads the image again, through the proxy too.
-          Then Downloads/BaconReader holds "imgur_photo.jpg", not empty
-          And the custom image proxy served the image of "Imgur photo" again
+          Then Downloads/BaconReader holds "imgur_picture.jpg", not empty
+          And the custom image proxy served the image of "Imgur picture" again
         """)]
     public async Task ImgurProxyLoadsImgursImagesThroughTheProxyPickedInItsSetting(Screen screen)
     {
         // Given
         Reddit.HasAnImagePostWhoseImageIsOnImgur("Imgur photo", "e2e");
+        Reddit.HasAnImagePostWhoseImageIsOnImgur("Imgur picture", "e2e");
         Reddit.HasAnImagePost("Reddit photo", "e2e");
         Reddit.TheTestAccountIsLoggedIn();
         await Phone.BaconReader.OpenAsync();
@@ -153,14 +156,15 @@ public sealed class ImgurProxyTests : BaseE2E
         await Phone.BaconReader.PatchesSettings.SelectAsync(new ImgurProxyChoice.Custom());
         await Phone.BaconReader.PatchesSettings.WaitUntilDialogClosedAsync(new PatchSetting.ImgurProxy());
         await Phone.BaconReader.GoBackToThePostsAsync();
-        await Phone.BaconReader.Main.Posts.ClickThumbnailAsync("Imgur photo");
+        // Another of Imgur's images: BaconReader keeps the ones it loaded, and wouldn't ask for "Imgur photo" again.
+        await Phone.BaconReader.Main.Posts.ClickThumbnailAsync("Imgur picture");
         await Phone.BaconReader.MediaViewer.WaitUntilImageShownAsync();
-        await Reddit.WaitUntilTheCustomImageProxyServedTheImageOfAsync("Imgur photo");
+        await Reddit.WaitUntilTheCustomImageProxyServedTheImageOfAsync("Imgur picture");
 
         // Then
         var throughTheCustomProxy = await Phone.BaconReader.MediaViewer.ReadAsync();
         // On the setup page: the fake image proxy records what BaconReader asked it for.
-        var customProxy = Reddit.ReadRequestsToTheCustomImageProxyForTheImageOf("Imgur photo");
+        var customProxy = Reddit.ReadRequestsToTheCustomImageProxyForTheImageOf("Imgur picture");
         Asserting.That(throughTheCustomProxy).ShowsAnImage();
         Asserting.That(customProxy).Served();
 
@@ -174,14 +178,14 @@ public sealed class ImgurProxyTests : BaseE2E
         await Phone.BaconReader.ImageStorageLocation.ClickOpenAsync();
         await Phone.FolderPicker.WaitUntilShownAsync();
         await Phone.FolderPicker.ChooseDownloadsBaconReaderAsync();
-        await Phone.Downloads.WaitUntilFileSavedAsync("imgur_photo.jpg");
-        await Reddit.WaitUntilTheCustomImageProxyServedTheImageOfAsync("Imgur photo");
+        await Phone.Downloads.WaitUntilFileSavedAsync("imgur_picture.jpg");
+        await Reddit.WaitUntilTheCustomImageProxyServedTheImageOfAsync("Imgur picture");
 
         // Then
         // "Save" downloads the image again, through the proxy too.
         var saved = await Phone.Downloads.ReadAsync();
-        var customProxyAgain = Reddit.ReadRequestsToTheCustomImageProxyForTheImageOf("Imgur photo");
-        Asserting.That(saved).Holds("imgur_photo.jpg");
+        var customProxyAgain = Reddit.ReadRequestsToTheCustomImageProxyForTheImageOf("Imgur picture");
+        Asserting.That(saved).Holds("imgur_picture.jpg");
         Asserting.That(customProxyAgain).ServedAgain();
     }
 }
