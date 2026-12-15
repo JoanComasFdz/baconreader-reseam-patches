@@ -9,6 +9,7 @@ package com.joancomasfdz.baconreader.postmedia
 import android.util.Log
 import android.view.GestureDetector
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ViewFlipper
@@ -29,7 +30,8 @@ import java.util.WeakHashMap
  * ("preview.redd.it" to "i.redd.it", as the previews' "&amp;" are not unescaped), so every
  * thumbnail downloads a full image, often a big GIF, and the image shown waits for them. The strip
  * uses the previews instead, and the image shown is downloaded with a progress bar, with its
- * preview shown until it is loaded unless "Preview while loading" is off.
+ * preview shown until it is loaded unless "Preview while loading" is off. When it fails, the red
+ * bar has an "Error details" button, as post media does.
  */
 
 private const val GALLERY_TAG = "RedditGallery"
@@ -45,6 +47,15 @@ private val progressBars = WeakHashMap<Any, DownloadProgress>()
 
 /** The image each gallery viewer shows now, so a late download of another one is dropped. */
 private val shown = WeakHashMap<Any, String>()
+
+/** What failed loading the image a gallery viewer shows. */
+private class GalleryFailure(var url: String) {
+    val details = FailureDetails()
+}
+
+/** The failure of the image each gallery viewer shows, and its details button. */
+private val failures = WeakHashMap<Any, GalleryFailure>()
+private val detailsButtons = WeakHashMap<Any, View>()
 
 /**
  * Which of an image's previews, smallest first, the gallery uses, instead of the first, which is
@@ -97,6 +108,10 @@ fun loadImage(
         val preview = if (PostMediaSettings.loadingPreview.value) thumbnail(image) else null
         val progress = progress(viewer, flipper)
         shown[viewer] = url
+        val failure = failures.getOrPut(viewer) { GalleryFailure(url) }
+        failure.url = url
+        failure.details.clear()
+        detailsButtons[viewer]?.visibility = View.GONE
 
         if (ImageDownloader.cached(context, url) == null) {
             // The preview, with the progress bar, until the image is downloaded.
@@ -125,6 +140,7 @@ fun loadImage(
 
                 override fun onFailed(error: Throwable?) {
                     if (url != shown[viewer]) return
+                    failure.details.add("Gallery image download", url, error)
                     progress.stop()
                     show(viewer, imageView, flipper, doubleTap, null, url, preview)
                 }
@@ -159,6 +175,10 @@ private fun show(
             override fun onFailed(error: Throwable?) {
                 flipper.displayedChild = PAGE_IMAGE
                 progressBars[viewer]?.fail()
+                val failure = failures[viewer]
+                if (url != shown[viewer] || failure == null) return
+                failure.details.add("Gallery image load (Glide)", file?.path ?: url, error)
+                showDetailsButton(viewer, flipper, failure)
             }
         }
     try {
@@ -170,6 +190,31 @@ private fun show(
     } catch (exception: Exception) {
         ErrorDialog.report(GALLERY_TAG, "Could not show the gallery image", exception)
     }
+}
+
+/** The details button of the viewer, above its progress bar. */
+private fun showDetailsButton(viewer: Any, flipper: ViewFlipper, failure: GalleryFailure) {
+    val existing = detailsButtons[viewer]
+    if (existing != null) {
+        existing.visibility = View.VISIBLE
+        return
+    }
+    val context = flipper.context
+    // The button holds the failure, not the viewer: the weak maps would never let the viewer go.
+    val button =
+        detailsButton(context, DownloadProgress.FAILED_COLOR) {
+            failure.details.text(context, "Gallery image: ${failure.url}\n")
+        }
+    (flipper.parent as ViewGroup).addView(
+        button,
+        FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
+            )
+            .apply { bottomMargin = dp(context, 24) },
+    )
+    detailsButtons[viewer] = button
 }
 
 /** The progress bar of the viewer, at the bottom of the image. */
