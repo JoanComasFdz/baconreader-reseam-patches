@@ -61,5 +61,8 @@ jobs:
       - name: Build the bundle
         run: .github/scripts/retry-download.sh ./gradlew bundle -PreleaseTag=$TAG --no-daemon
 
+      # The notes in the Morphe repo's words, which name the apps (patcher-specific-release.md, "Release notes").
       - name: Publish the release
-        run: engine/reseam release patches build/reseam/*.reseam --tag $TAG
+        run: |
+          .github/scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
+          engine/reseam release patches build/reseam/*.reseam --tag $TAG --notes "$RUNNER_TEMP/notes.md"
