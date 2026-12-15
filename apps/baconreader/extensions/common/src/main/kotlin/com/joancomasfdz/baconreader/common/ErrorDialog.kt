@@ -273,7 +273,19 @@ object ErrorDialog {
             cause = cause.cause.takeIf { it !== cause }
         }
 
-        append("\nTime: ")
+        append('\n').append(environment())
+        append(memory()).append('\n')
+
+        append("\nStack trace:\n")
+        val stackTrace = StringWriter()
+        // Without an error, where it was reported from.
+        (error ?: Throwable("Reported at")).printStackTrace(PrintWriter(stackTrace))
+        append(stackTrace.toString().trim())
+    }
+
+    /** The time, and the app, patches and Android versions, a line each. */
+    fun environment(): String = buildString {
+        append("Time: ")
         append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())).append('\n')
         application?.let { app ->
             append("App: ").append(app.packageName).append(' ').append(appVersion(app)).append('\n')
@@ -282,13 +294,6 @@ object ErrorDialog {
         append("Android: ").append(Build.VERSION.RELEASE).append(" (API ")
         append(Build.VERSION.SDK_INT).append("), ").append(Build.MANUFACTURER).append(' ')
         append(Build.MODEL).append('\n')
-        append(memory()).append('\n')
-
-        append("\nStack trace:\n")
-        val stackTrace = StringWriter()
-        // Without an error, where it was reported from.
-        (error ?: Throwable("Reported at")).printStackTrace(PrintWriter(stackTrace))
-        append(stackTrace.toString().trim())
     }
 
     /** The patches whose code is in the stack trace, or that none of its frames is from. */
@@ -348,40 +353,12 @@ object ErrorDialog {
                 return
             }
 
-            val ui = BaconReaderPatches.bundle().ui(activity)
-            val text =
-                ui.text(details, ui.type.bodyMedium, ui.colors.onSurfaceVariant).apply {
-                    typeface = Typeface.MONOSPACE
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                    setTextIsSelectable(true)
-                }
-            // Above the details, so that the link shows without scrolling to them.
-            val issue =
-                ui.text(
-                        BaconReaderStrings.errorIssue,
-                        ui.type.bodyMedium,
-                        ui.colors.onSurfaceVariant,
-                    )
-                    .apply {
-                        paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
-                        setOnClickListener { openIssues(activity) }
-                    }
-            val content =
-                LinearLayout(activity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(issue)
-                    addView(text)
-                }
             lateinit var created: Dialog
+            val text = detailsText(activity, details)
             created =
-                ui.dialog()
-                    .title(BaconReaderStrings.errorTitle)
-                    .view(content)
-                    .action(BaconReaderStrings.errorCopy) { copy(activity, text.text.toString()) }
-                    .action(BaconReaderStrings.errorSave) { save(activity, text.text.toString()) }
-                    .dismissAction(BaconReaderStrings.errorClose)
-                    .onDismiss { if (dialog === created) forgetDialog() }
-                    .show()
+                dialog(activity, BaconReaderStrings.errorTitle, text) {
+                    if (dialog === created) forgetDialog()
+                }
             created.setCanceledOnTouchOutside(false)
             dialog = created
             dialogActivity = WeakReference(activity)
@@ -392,6 +369,58 @@ object ErrorDialog {
             Log.e(TAG, "Could not show the error dialog", exception)
             Toast.makeText(activity, details.take(300), Toast.LENGTH_LONG).show()
         }
+    }
+
+    /**
+     * Shows [details] in a dialog of their own, titled [title], with the same link to the issues,
+     * Copy, Save to file and Close as the errors. Call it on the main thread.
+     */
+    fun showDetails(activity: Activity, title: String, details: String) {
+        try {
+            dialog(activity, title, detailsText(activity, details)) {}
+        } catch (exception: Exception) {
+            Log.e(TAG, "Could not show the details dialog", exception)
+            Toast.makeText(activity, details.take(300), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun detailsText(activity: Activity, details: String): TextView {
+        val ui = BaconReaderPatches.bundle().ui(activity)
+        return ui.text(details, ui.type.bodyMedium, ui.colors.onSurfaceVariant).apply {
+            typeface = Typeface.MONOSPACE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextIsSelectable(true)
+        }
+    }
+
+    private fun dialog(
+        activity: Activity,
+        title: String,
+        text: TextView,
+        onDismiss: () -> Unit,
+    ): Dialog {
+        val ui = BaconReaderPatches.bundle().ui(activity)
+        // Above the details, so that the link shows without scrolling to them.
+        val issue =
+            ui.text(BaconReaderStrings.errorIssue, ui.type.bodyMedium, ui.colors.onSurfaceVariant)
+                .apply {
+                    paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
+                    setOnClickListener { openIssues(activity) }
+                }
+        val content =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(issue)
+                addView(text)
+            }
+        return ui.dialog()
+            .title(title)
+            .view(content)
+            .action(BaconReaderStrings.errorCopy) { copy(activity, text.text.toString()) }
+            .action(BaconReaderStrings.errorSave) { save(activity, text.text.toString()) }
+            .dismissAction(BaconReaderStrings.errorClose)
+            .onDismiss { onDismiss() }
+            .show()
     }
 
     private fun forgetDialog() {

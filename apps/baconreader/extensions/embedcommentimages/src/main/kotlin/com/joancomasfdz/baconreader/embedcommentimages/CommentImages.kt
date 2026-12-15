@@ -845,7 +845,7 @@ internal object CommentImages {
                     }
                 }
 
-                override fun onFailed() {
+                override fun onFailed(error: Throwable?) {
                     message.text = BaconReaderStrings.embedImageUnavailable
                     message.visibility = View.VISIBLE
                     progress.fail()
@@ -1028,7 +1028,7 @@ internal object CommentImages {
                                     callback?.onReady()
                                 }
 
-                                override fun onFailed() {
+                                override fun onFailed(error: Throwable?) {
                                     // A damaged download: forget it and let Glide load the image.
                                     file.delete()
                                     loadUrl()
@@ -1041,7 +1041,7 @@ internal object CommentImages {
                     }
                 }
 
-                override fun onFailed() {
+                override fun onFailed(error: Throwable?) {
                     progress.stop()
                     loadUrl()
                 }
@@ -1117,7 +1117,7 @@ internal object CommentImages {
                 spinner.visibility = View.GONE
             }
 
-            override fun onFailed() {
+            override fun onFailed(error: Throwable?) {
                 spinner.visibility = View.GONE
                 Toast.makeText(
                         context,

@@ -123,7 +123,7 @@ fun loadImage(
                     show(viewer, imageView, flipper, doubleTap, file, url, preview)
                 }
 
-                override fun onFailed() {
+                override fun onFailed(error: Throwable?) {
                     if (url != shown[viewer]) return
                     progress.stop()
                     show(viewer, imageView, flipper, doubleTap, null, url, preview)
@@ -156,7 +156,7 @@ private fun show(
                 flipper.displayedChild = PAGE_IMAGE
             }
 
-            override fun onFailed() {
+            override fun onFailed(error: Throwable?) {
                 flipper.displayedChild = PAGE_IMAGE
                 progressBars[viewer]?.fail()
             }
