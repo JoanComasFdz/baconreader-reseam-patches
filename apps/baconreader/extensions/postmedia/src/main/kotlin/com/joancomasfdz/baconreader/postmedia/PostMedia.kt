@@ -30,6 +30,7 @@ import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.joancomasfdz.baconreader.common.DownloadProgress
 import com.joancomasfdz.baconreader.common.ErrorDialog
 import com.joancomasfdz.baconreader.common.GlideUtils
+import com.joancomasfdz.baconreader.common.ImgurProxy
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
 import com.joancomasfdz.baconreader.settings.PostMediaSettings
 import com.onelouder.baconreader.media.VideoHandler
@@ -618,7 +619,7 @@ private fun sizeLabel(kind: String, bytes: Long): String =
 private fun contentLength(url: String): Long {
     var connection: HttpURLConnection? = null
     return try {
-        connection = URL(url).openConnection() as HttpURLConnection
+        connection = URL(ImgurProxy.url(url)).openConnection() as HttpURLConnection
         connection.requestMethod = "HEAD"
         connection.connectTimeout = 10000
         connection.readTimeout = 10000

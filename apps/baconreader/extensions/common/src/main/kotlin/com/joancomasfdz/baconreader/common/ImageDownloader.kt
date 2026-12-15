@@ -122,7 +122,7 @@ object ImageDownloader {
         Exception(if (reason.isNullOrBlank()) "HTTP $status" else "HTTP $status $reason")
 
     private fun fetch(url: String, file: File, listener: Listener) {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = URL(ImgurProxy.url(url)).openConnection() as HttpURLConnection
         val partial = File(file.path + ".part")
         try {
             connection.connectTimeout = TIMEOUT_MS
