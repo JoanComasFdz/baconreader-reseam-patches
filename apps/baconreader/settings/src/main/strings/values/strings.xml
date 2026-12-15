@@ -83,6 +83,7 @@
     <string name="post_media_redgifs_not_found">This RedGIFs video was not found</string>
     <string name="post_media_loading">Loading media</string>
     <string name="post_media_loading_failed">Media failed to load</string>
+    <string name="post_media_error_details">Error details</string>
     <string name="thumbnail_blurred">Blurred thumbnail</string>
     <!-- Prompt to open Reddit links -->
     <string name="open_links_prompt_title">Open Reddit links with BaconReader?</string>
@@ -262,7 +263,7 @@
     <string name="patch_fix_redgifs_api">Fix Redgifs API</string>
     <string name="patch_fix_redgifs_api_description">Makes Redgifs videos play again.</string>
     <string name="patch_improve_post_media_loading">Improve post media loading</string>
-    <string name="patch_improve_post_media_loading_description">Shows a progress bar, the downloaded size and, by a setting, a still preview while post media and gallery images load, uses small previews for the thumbnails of galleries, shows a message instead of a broken page when a RedGIFs video was deleted, and adds settings for which link post pages run JavaScript.</string>
+    <string name="patch_improve_post_media_loading_description">Shows a progress bar, the downloaded size and, by a setting, a still preview while post media and gallery images load, uses small previews for the thumbnails of galleries, shows a message instead of a broken page when a RedGIFs video was deleted, shows the details of why media failed to load, and adds settings for which link post pages run JavaScript.</string>
     <string name="patch_save_videos_with_sound">Save videos with sound</string>
     <string name="patch_save_videos_with_sound_description">Adds the sound to Reddit videos saved with \"Save to device\", which were saved without it.</string>
     <string name="patch_video_autoplay_in_detail_view">Video autoplay in detail view</string>

@@ -35,7 +35,8 @@ object ImageDownloader {
 
         fun onDownloaded(file: File)
 
-        fun onFailed()
+        /** [error] is why the last attempt failed. */
+        fun onFailed(error: Throwable?)
     }
 
     private val downloader = Executors.newFixedThreadPool(3)
@@ -78,9 +79,9 @@ object ImageDownloader {
                     listeners.forEach { it.onDownloaded(file) }
                 }
 
-                override fun onFailed() {
+                override fun onFailed(error: Throwable?) {
                     inProgress.remove(url)
-                    listeners.forEach { it.onFailed() }
+                    listeners.forEach { it.onFailed(error) }
                 }
             }
         downloader.execute {
@@ -91,7 +92,7 @@ object ImageDownloader {
                 trimCache(file.parentFile)
             } catch (exception: Exception) {
                 Log.i(TAG, "Could not download $url", exception)
-                main.post { all.onFailed() }
+                main.post { all.onFailed(exception) }
             }
         }
     }
@@ -117,7 +118,8 @@ object ImageDownloader {
         }
     }
 
-    private class HttpStatusException(val status: Int) : Exception("HTTP $status")
+    private class HttpStatusException(val status: Int, reason: String?) :
+        Exception(if (reason.isNullOrBlank()) "HTTP $status" else "HTTP $status $reason")
 
     private fun fetch(url: String, file: File, listener: Listener) {
         val connection = URL(url).openConnection() as HttpURLConnection
@@ -126,7 +128,9 @@ object ImageDownloader {
             connection.connectTimeout = TIMEOUT_MS
             connection.readTimeout = TIMEOUT_MS
             val status = connection.responseCode
-            if (status != HttpURLConnection.HTTP_OK) throw HttpStatusException(status)
+            if (status != HttpURLConnection.HTTP_OK) {
+                throw HttpStatusException(status, connection.responseMessage)
+            }
 
             val total = connection.contentLength.toLong()
             var received = 0L
