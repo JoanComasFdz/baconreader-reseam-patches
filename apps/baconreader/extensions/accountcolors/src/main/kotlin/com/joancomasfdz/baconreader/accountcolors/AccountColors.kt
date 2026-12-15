@@ -23,6 +23,7 @@ import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import app.reseam.runtime.Export
+import com.joancomasfdz.baconreader.common.ColorPalette
 import com.joancomasfdz.baconreader.common.ErrorDialog
 import com.joancomasfdz.baconreader.settings.AccountColorsSettings
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
@@ -48,23 +49,6 @@ private const val CIRCLE_TOUCH_DP = 40
 private const val SWATCH_DP = 36
 private const val SWATCH_CELL_DP = 56
 private const val LINE_DP = 3
-
-/** The colors to pick from, with the names that describe them to TalkBack and the tests. */
-private val palette =
-    listOf(
-        0xFFF44336.toInt() to BaconReaderStrings.accountColorRed,
-        0xFFE91E63.toInt() to BaconReaderStrings.accountColorPink,
-        0xFF9C27B0.toInt() to BaconReaderStrings.accountColorPurple,
-        0xFF3F51B5.toInt() to BaconReaderStrings.accountColorIndigo,
-        0xFF2196F3.toInt() to BaconReaderStrings.accountColorBlue,
-        0xFF00BCD4.toInt() to BaconReaderStrings.accountColorCyan,
-        0xFF009688.toInt() to BaconReaderStrings.accountColorTeal,
-        0xFF4CAF50.toInt() to BaconReaderStrings.accountColorGreen,
-        0xFFCDDC39.toInt() to BaconReaderStrings.accountColorLime,
-        0xFFFFEB3B.toInt() to BaconReaderStrings.accountColorYellow,
-        0xFFFF9800.toInt() to BaconReaderStrings.accountColorOrange,
-        0xFF795548.toInt() to BaconReaderStrings.accountColorBrown,
-    )
 
 private var preferences: SharedPreferences? = null
 private var toolbarId = 0
@@ -183,7 +167,9 @@ private fun pickColor(circle: ImageView, name: String) {
         val padding = dp(16, density)
         grid.setPadding(padding, padding, padding, 0)
         var dialog: AlertDialog? = null
-        for ((color, colorName) in palette) {
+        for (entry in ColorPalette.colors) {
+            val color = entry.color
+            val colorName = entry.name
             val swatch = ImageView(context)
             swatch.scaleType = ImageView.ScaleType.CENTER
             swatch.setImageDrawable(circleDrawable(swatch, color, SWATCH_DP, color == current))

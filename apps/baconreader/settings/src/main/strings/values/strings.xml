@@ -130,6 +130,13 @@
     <string name="wiki_find_next">Next match</string>
     <string name="wiki_find_close">Close search</string>
     <!-- Load more comments -->
+    <string name="section_clearer_quotes">Quotes</string>
+    <string name="quote_line_color">Quote line color</string>
+    <string name="quote_line_color_summary">The color of the line beside quotes. The theme\'s colors are those of BaconReader\'s theme in use</string>
+    <string name="quote_line_color_user_names">Theme: user names</string>
+    <string name="quote_line_color_upvotes">Theme: upvotes</string>
+    <string name="quote_line_color_downvotes">Theme: downvotes</string>
+    <string name="quote_line_color_text">Theme: text</string>
     <string name="section_load_more_comments">Load more comments</string>
     <string name="comment_limit">Comments to load</string>
     <string name="comment_limit_summary">Comments when a post opens, from 200 to 500. Fewer load faster on slow connections</string>
@@ -233,6 +240,8 @@
     <string name="patch_load_more_comments_description">Adds options to load up to 500 comments when opening a post instead of about 200, and to load the \"load more comments\" with few replies automatically.</string>
     <string name="patch_show_tables">Show tables</string>
     <string name="patch_show_tables_description">Shows tables in comments and posts as a grid, with wide tables that expand and scroll sideways.</string>
+    <string name="patch_clearer_quotes">Clearer quotes</string>
+    <string name="patch_clearer_quotes_description">Draws quotes in comments and posts with a thicker line set apart from the text, in a color you pick, the color of user names by default.</string>
     <string name="patch_show_user_avatars">Show user avatars</string>
     <string name="patch_show_user_avatars_description">Adds an option to show the author\'s avatar before the name in comments, as on Reddit\'s website, and always shows each account\'s avatar before its name in the drawer.</string>
     <string name="patch_patches_entry_in_settings">Patches entry in settings</string>
