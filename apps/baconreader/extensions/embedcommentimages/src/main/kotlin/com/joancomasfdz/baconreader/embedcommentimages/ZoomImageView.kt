@@ -10,17 +10,24 @@ import android.graphics.Matrix
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.widget.ImageView
 
-/** An ImageView with pinch to zoom, drag to pan and double tap to zoom in and out. */
+/**
+ * An ImageView with pinch to zoom, drag to pan and double tap to zoom in and out. A long press acts
+ * when the finger lifts, and a second finger landing first cancels it: Android takes a finger that
+ * rests before a pinch for a long press.
+ */
 @SuppressLint("AppCompatCustomView")
 internal class ZoomImageView(context: Context) : ImageView(context) {
     private val transform = Matrix()
     private var zoom = 1f
     var onTap: Runnable? = null
     var onLongPress: Runnable? = null
+    /** A long press waiting for its finger to lift. */
+    private var longPressed = false
 
     private val scaleDetector =
         ScaleGestureDetector(
@@ -62,7 +69,9 @@ internal class ZoomImageView(context: Context) : ImageView(context) {
                 }
 
                 override fun onLongPress(e: MotionEvent) {
-                    onLongPress?.run()
+                    if (onLongPress == null) return
+                    longPressed = true
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 }
             },
         )
@@ -83,8 +92,20 @@ internal class ZoomImageView(context: Context) : ImageView(context) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val action = event.actionMasked
+        if (
+            action == MotionEvent.ACTION_DOWN ||
+                action == MotionEvent.ACTION_POINTER_DOWN ||
+                action == MotionEvent.ACTION_CANCEL
+        ) {
+            longPressed = false
+        }
         scaleDetector.onTouchEvent(event)
         gestureDetector.onTouchEvent(event)
+        if (action == MotionEvent.ACTION_UP && longPressed) {
+            longPressed = false
+            onLongPress?.run()
+        }
         return true
     }
 

@@ -17,6 +17,7 @@ import app.reseam.patch.redirectTo
 import app.reseam.patch.settings.gate
 import app.reseam.patch.settings.section
 import com.joancomasfdz.baconreader.embedcommentimages.bindings.EmbedCommentImages
+import com.joancomasfdz.baconreader.embedcommentimages.bindings.GalleryLongPress
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
 import com.joancomasfdz.baconreader.settings.EmbedCommentImagesSettings
 import com.joancomasfdz.patches.baconreader.core.BACONREADER
@@ -104,10 +105,37 @@ val embedCommentImages =
             // Image, GIF and video posts show their text under the media, in a scroll that leaves
             // the media most of the height.
             postMediaText.after { EmbedCommentImages.embed(capture("textView")) }
+            // A Reddit gallery's and an Imgur album's long press, which offers to download what
+            // they show, follows "Long press to download", and a pinch to zoom is no long press.
+            galleryLongPress.redirectTo(GalleryLongPress.setOnLongClickListener)
+            albumLongPress.redirectTo(GalleryLongPress.setOnLongClickListener)
         }
     }
 
 private val handleGifLink = klass(COMMENT_HOLDER).method("handleGifLinkInComment")
+
+// A Reddit gallery's viewer offers to download the image it shows on a long press ("Download this
+// media file?").
+private val galleryLongPress =
+    klass("com.onelouder.baconreader.reddit_gallery.RedditGalleryViewer")
+        .method("handleCurrentItemSaving") { params(Type.String) }
+        .setOnLongClickListener("galleryLongPress", "com.github.chrisbanes.photoview.PhotoView")
+
+// An Imgur album's viewer offers to download the image or video it shows on a long press.
+private val albumLongPress =
+    klass("com.onelouder.baconreader.imgur_gallery.ImgurGalleryViewer")
+        .method("handleCurrentItemSaving") { params("java.lang.String", "android.view.View") }
+        .setOnLongClickListener("albumLongPress", "android.view.View")
+
+/** The method's [view].setOnLongClickListener(OnLongClickListener) call. */
+private fun MethodTarget.setOnLongClickListener(debugName: String, view: String): PointTarget =
+    point(debugName) {
+        invokeVirtual {
+            owner(view)
+            name("setOnLongClickListener")
+            params("android.view.View\$OnLongClickListener")
+        }
+    }
 
 private val messageBody = klass("com.onelouder.baconreader.reddit.Message").field("body")
 
