@@ -60,7 +60,8 @@ internal static class AlbumGestures
         var secondTo = new Point(x + end, y);
 
         // Each sequence's n-th action plays with the other's: the first finger lands and rests, the second lands, then
-        // both move apart and lift.
+        // both move apart and lift. Each starts with a move to where it lands: UiAutomator2 refuses a touch finger
+        // whose first action has no point.
         var firstFinger = new PointerInputDevice(PointerKind.Touch, "first");
         var first = new ActionSequence(firstFinger, 0);
         first.AddAction(firstFinger.CreatePointerMove(CoordinateOrigin.Viewport, firstFrom.X, firstFrom.Y, TimeSpan.Zero));
@@ -73,10 +74,10 @@ internal static class AlbumGestures
 
         var secondFinger = new PointerInputDevice(PointerKind.Touch, "second");
         var second = new ActionSequence(secondFinger, 0);
-        second.AddAction(secondFinger.CreatePause(TimeSpan.Zero));
+        second.AddAction(secondFinger.CreatePointerMove(CoordinateOrigin.Viewport, secondFrom.X, secondFrom.Y, TimeSpan.Zero));
         second.AddAction(secondFinger.CreatePause(TimeSpan.Zero));
         second.AddAction(secondFinger.CreatePause(Rest));
-        second.AddAction(secondFinger.CreatePointerMove(CoordinateOrigin.Viewport, secondFrom.X, secondFrom.Y, TimeSpan.Zero));
+        second.AddAction(secondFinger.CreatePause(TimeSpan.Zero));
         second.AddAction(secondFinger.CreatePointerDown(MouseButton.Touch));
         second.AddAction(secondFinger.CreatePointerMove(CoordinateOrigin.Viewport, secondTo.X, secondTo.Y, TimeSpan.FromMilliseconds(500)));
         second.AddAction(secondFinger.CreatePointerUp(MouseButton.Touch));
