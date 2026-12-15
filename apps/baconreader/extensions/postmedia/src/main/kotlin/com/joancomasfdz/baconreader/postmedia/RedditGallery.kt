@@ -19,6 +19,7 @@ import com.joancomasfdz.baconreader.common.DownloadProgress
 import com.joancomasfdz.baconreader.common.ErrorDialog
 import com.joancomasfdz.baconreader.common.GlideUtils
 import com.joancomasfdz.baconreader.common.ImageDownloader
+import com.joancomasfdz.baconreader.settings.BaconReaderStrings
 import com.joancomasfdz.baconreader.settings.PostMediaSettings
 import com.onelouder.baconreader.reddit_gallery.RedditImage
 import com.onelouder.baconreader.reddit_gallery.RedditImagePreview
@@ -112,6 +113,9 @@ fun loadImage(
         failure.url = url
         failure.details.clear()
         detailsButtons[viewer]?.visibility = View.GONE
+        if (flipper.contentDescription == BaconReaderStrings.postMediaLoadingFailed) {
+            flipper.contentDescription = null
+        }
 
         if (ImageDownloader.cached(context, url) == null) {
             // The preview, with the progress bar, until the image is downloaded.
@@ -178,6 +182,9 @@ private fun show(
                 val failure = failures[viewer]
                 if (url != shown[viewer] || failure == null) return
                 failure.details.add("Gallery image load (Glide)", file?.path ?: url, error)
+                // The red bar isn't in the screen's tree, as for post media: the image's view tells
+                // it.
+                flipper.contentDescription = BaconReaderStrings.postMediaLoadingFailed
                 showDetailsButton(viewer, flipper, failure)
             }
         }
