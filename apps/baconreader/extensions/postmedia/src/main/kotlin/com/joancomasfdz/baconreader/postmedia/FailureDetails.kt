@@ -13,6 +13,8 @@ import android.util.TypedValue
 import android.widget.TextView
 import com.joancomasfdz.baconreader.common.ErrorDialog
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
+import java.net.HttpURLConnection
+import java.net.URL
 
 private const val TAG = "PostMediaFailure"
 
@@ -21,6 +23,8 @@ private const val MAX_FAILURES = 10
 
 /** Causes of a cause: ExoPlayer and OkHttp nest them a few levels deep. */
 private const val MAX_CAUSES = 8
+
+private const val CHECK_TIMEOUT_MS = 10000
 
 /**
  * What failed while loading a post's media, and why, in the words of the loader that failed. The
@@ -59,6 +63,25 @@ internal class FailureDetails {
         }
         append("\nNetwork: ").append(network(context)).append('\n')
         append(ErrorDialog.environment())
+    }
+}
+
+/** What the server answered when asked again for a URL: its status, or the error of the request. */
+internal class CheckedAgain(val answer: String?, val error: Throwable?)
+
+/** Asks the server for [url] again and keeps only its status. Blocks. */
+internal fun checkAgain(url: String): CheckedAgain {
+    var connection: HttpURLConnection? = null
+    return try {
+        connection = URL(url).openConnection() as HttpURLConnection
+        connection.connectTimeout = CHECK_TIMEOUT_MS
+        connection.readTimeout = CHECK_TIMEOUT_MS
+        val status = connection.responseCode
+        CheckedAgain("HTTP $status ${connection.responseMessage.orEmpty()}".trim(), null)
+    } catch (exception: Exception) {
+        CheckedAgain(null, exception)
+    } finally {
+        connection?.disconnect()
     }
 }
 

@@ -171,8 +171,17 @@ fun onLargeImageFailed(target: Any?) {
         val field = target.javaClass.getDeclaredField("this$0")
         field.isAccessible = true
         val overlay = field.get(target)?.let { overlays[it] } ?: return
-        // Glide's target is told no error.
-        overlay.flipper.post { overlay.fail("Long image load (Glide)", overlay.resolvedUrl()) }
+        val url = overlay.resolvedUrl()
+        overlay.flipper.post { overlay.fail("Long image load (Glide)", url) }
+        // Glide's target is told no error: what the server answers when asked again tells why.
+        if (url != null) {
+            sizeLookup.execute {
+                val check = checkAgain(url)
+                overlay.flipper.post {
+                    overlay.details.add("Checked again", url, check.error, check.answer)
+                }
+            }
+        }
     } catch (exception: Exception) {
         Log.i(TAG, "Could not tell the image failed", exception)
     }
