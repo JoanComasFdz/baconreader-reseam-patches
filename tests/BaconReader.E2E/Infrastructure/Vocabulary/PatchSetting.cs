@@ -44,6 +44,9 @@ public partial record PatchSetting
     /// <summary>"Open web pages in the browser", in the Links page's "Web pages" section.</summary>
     public partial record OpenWebPagesInBrowser;
 
+    /// <summary>"Clearer quotes"' row in the Comments page's "Quotes" section: it opens the colors as circles.</summary>
+    public partial record QuoteLineColor;
+
     /// <summary>What the app shows that no case names yet: a failing assertion names it as the app shows it.</summary>
     public partial record Unlisted(string Shown);
 }
@@ -77,6 +80,7 @@ public static class PatchSettingShowing
         new PatchSetting.ChatMessagesApartFromTheInbox(),
         new PatchSetting.AccountColors(),
         new PatchSetting.OpenWebPagesInBrowser(),
+        new PatchSetting.QuoteLineColor(),
     ];
 
     /// <summary>What the app shows for <paramref name="value"/>.</summary>
@@ -105,6 +109,7 @@ public static class PatchSettingShowing
             chatMessagesApartFromTheInbox => "Chat messages apart from the inbox",
             accountColors => "Account colors",
             openWebPagesInBrowser => "Open web pages in the browser",
+            quoteLineColor => "Quote line color",
             unlisted => unlisted.Shown);
 
     /// <summary>The case the app's <paramref name="shown"/> text names, or <see cref="PatchSetting.Unlisted"/>.</summary>

@@ -111,6 +111,22 @@ public sealed class PatchesSettings(AndroidDriver driver)
             TimeSpan.FromSeconds(10),
             $"The dialog of \"{setting.ToShownText()}\" closing");
 
+    /// <summary>
+    /// The color "Quote line color" shows it picked ("Clearer quotes"): the text under its title, on the same row, where
+    /// a setting shows its summary.
+    /// </summary>
+    public Task<QuoteLineColorSettingSnapshot> ReadQuoteLineColorAsync() =>
+        OnScreen.ReadAsync(driver, () =>
+        {
+            var screen = ScreenSnapshot.Take(driver);
+            var title = screen.Root.Descendants().First(found => found.Displayed && found.Text.Trim() == new PatchSetting.QuoteLineColor().ToShownText());
+            var shown = screen.Root.Descendants()
+                .Where(found => found.Displayed && found.Text.Trim().Length > 0 && found.Bounds.Left == title.Bounds.Left && found.Bounds.Top >= title.Bounds.Bottom)
+                .OrderBy(found => found.Bounds.Top)
+                .First();
+            return new QuoteLineColorSettingSnapshot(QuoteLineColorChoiceShowing.ReadQuoteLineColorChoice(shown.Text.Trim()));
+        });
+
     /// <summary>Whether the screen shows, its pages listed under "BaconReader patches".</summary>
     public Task<PatchesSettingsScreenSnapshot> ReadScreenAsync() =>
         OnScreen.ReadAsync(driver, () => new PatchesSettingsScreenSnapshot(driver.FindElements(Screen).Any(title => title.Displayed)));
@@ -215,6 +231,9 @@ public sealed class PatchesSettings(AndroidDriver driver)
 
 /// <summary>What a page of the patches' settings shows: the settings it lists, top to bottom.</summary>
 public sealed record PatchesSettingsSnapshot(ImmutableArray<PatchSetting> Settings);
+
+/// <summary>The color "Quote line color" shows it picked.</summary>
+public sealed record QuoteLineColorSettingSnapshot(QuoteLineColorChoice Shown);
 
 /// <summary>Whether the patches' settings screen shows.</summary>
 public sealed record PatchesSettingsScreenSnapshot(bool Shown);

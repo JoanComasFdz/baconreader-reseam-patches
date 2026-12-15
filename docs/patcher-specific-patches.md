@@ -88,6 +88,16 @@ On the Comments page, in the User avatars section:
 
 The avatars of the drawer's accounts show whether Show user avatars is on or off; Avatar size and Avatar background apply to them too. The drawer has no setting of its own.
 
+### Clearer quotes settings
+
+On the Comments page, in the Quotes section:
+
+| Setting | Key | Default |
+|---|---|---|
+| Quote line color: "Theme: user names", "Theme: upvotes", "Theme: downvotes", "Theme: text", then Account colors' 12 colors | `clearer_quotes.quote_line_color` | Theme: user names (`user_names`) |
+
+The settings screen shows "Quote line color" as a row (`clearer_quotes.pick_quote_line_color`, an action) that opens the colors as circles, as Account colors does, and shows the name of the one picked. The color itself is the choice `clearer_quotes.quote_line_color`, which the screen hides, so that settings export and import carry it. Its values are `user_names`, `upvotes`, `downvotes`, `text`, then `red` … `brown`. The theme's colors are read from BaconReader's `ThemeHelper` for the theme in use (`linkColor`, `upvoteColor`, `downvoteColor`; "Theme: text" draws the line in the quote's own text color, and its circle in `textColor`).
+
 ### Load more comments settings
 
 On the Comments page, in the Load more comments section:
