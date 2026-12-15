@@ -84,6 +84,8 @@
     <string name="post_media_loading">Loading media</string>
     <string name="post_media_loading_failed">Media failed to load</string>
     <string name="thumbnail_blurred">Blurred thumbnail</string>
+    <!-- Save RedGIFs videos -->
+    <string name="save_redgifs_videos_failed">Couldn\'t get this RedGIFs video</string>
     <!-- Prompt to open Reddit links -->
     <string name="open_links_prompt_title">Open Reddit links with BaconReader?</string>
     <string name="open_links_prompt_message">Android does not allow BaconReader to turn this on by itself. Tap \"Set up\", then select the Reddit links.\n\nThis can be done later in Android\'s settings: App info → Open by default.</string>
@@ -265,6 +267,8 @@
     <string name="patch_improve_post_media_loading_description">Shows a progress bar, the downloaded size and, by a setting, a still preview while post media and gallery images load, uses small previews for the thumbnails of galleries, shows a message instead of a broken page when a RedGIFs video was deleted, and adds settings for which link post pages run JavaScript.</string>
     <string name="patch_save_videos_with_sound">Save videos with sound</string>
     <string name="patch_save_videos_with_sound_description">Adds the sound to Reddit videos saved with \"Save to device\", which were saved without it.</string>
+    <string name="patch_save_redgifs_videos">Save RedGIFs videos</string>
+    <string name="patch_save_redgifs_videos_description">Adds \"Save to Device\" to RedGIFs videos, which BaconReader only saved to the Reddit profile, and saves their HD video under RedGIFs\' own name.</string>
     <string name="patch_video_autoplay_in_detail_view">Video autoplay in detail view</string>
     <string name="patch_video_autoplay_in_detail_view_description">Adds a setting to stop videos, such as v.redd.it videos, from loading and playing by themselves in a post\'s detail view: the post shows its preview image, and a tap on it plays the video.</string>
     <string name="patch_full_screen_post_videos">Full screen post videos</string>

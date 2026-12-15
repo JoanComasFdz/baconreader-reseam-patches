@@ -260,6 +260,18 @@ public sealed partial class Reddit(RedditWorld world)
             world.Posts.FirstOrDefault(post => post.FullName == action.Form.GetValueOrDefault("id"))?.Title ?? action.Form.GetValueOrDefault("id") ?? "",
             int.TryParse(action.Form.GetValueOrDefault("dir"), out var direction) ? direction : 0))]));
 
+    /// <summary>The posts Reddit got saved to the test account's profile (<c>api/save</c>), oldest first, by their titles.</summary>
+    public RedditSavedPostsSnapshot ReadPostsSavedToTheProfile() =>
+        Checked<RedditSavedPostsSnapshot>(new([.. world.Actions.Where(action => action.Name == "save").Select(action =>
+            world.Posts.FirstOrDefault(post => post.FullName == action.Form.GetValueOrDefault("id"))?.Title ?? action.Form.GetValueOrDefault("id") ?? "")]));
+
+    /// <summary>Waits until Reddit got the post "&lt;title&gt;" saved to the profile: the app saves it in the background.</summary>
+    public Task WaitUntilPostSavedToTheProfileAsync(string title) =>
+        WaitUntilAsync(
+            () => ReadPostsSavedToTheProfile().Posts.Contains(title),
+            TimeSpan.FromSeconds(15),
+            $"Reddit didn't get \"{title}\" saved to the profile within 15 s.");
+
     /// <summary>Waits until Reddit got <paramref name="count"/> messages marked as read: the app marks them in the background.</summary>
     public Task WaitUntilMessagesMarkedAsReadAsync(int count) =>
         WaitUntilAsync(
@@ -718,6 +730,9 @@ public sealed record RedditVote(string Post, int Direction);
 
 /// <summary>The votes Reddit got, oldest first.</summary>
 public sealed record RedditVotesSnapshot(ImmutableArray<RedditVote> Votes);
+
+/// <summary>The posts Reddit got saved to the test account's profile, oldest first, by their titles.</summary>
+public sealed record RedditSavedPostsSnapshot(ImmutableArray<string> Posts);
 
 /// <summary>The messages Reddit got marked as read, oldest first, by their subjects.</summary>
 public sealed record RedditReadMessagesSnapshot(ImmutableArray<string> Subjects);
