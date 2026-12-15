@@ -50,7 +50,7 @@ public sealed partial class Reddit(RedditWorld world)
 
     // The sites' names, as the title's words split them: "RedGifs" is "red gifs".
     private static readonly (string Words, string Brand)[] Brands =
-        [("red gifs", "RedGIFs"), ("you tube", "YouTube"), ("imgur", "Imgur"), ("imgflip", "Imgflip"), ("snoomoji", "Snoomoji"), ("bluesky", "Bluesky")];
+        [("red gifs", "RedGIFs"), ("you tube", "YouTube"), ("imgur", "Imgur"), ("imgflip", "Imgflip"), ("duck duck go", "DuckDuckGo"), ("snoomoji", "Snoomoji"), ("bluesky", "Bluesky")];
 
     private static readonly JsonSerializerOptions SetupJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
