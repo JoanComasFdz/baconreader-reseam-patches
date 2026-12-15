@@ -46,43 +46,13 @@ internal static class AlbumGestures
 
     /// <summary>
     /// Zooms in on <paramref name="media"/> as a slow pinch does: one finger rests at its middle for <see cref="Rest"/>,
-    /// which Android takes for a long press, then a second lands and the two move apart, along its width.
+    /// which Android takes for a long press, then a second lands and the two move apart, along its width
+    /// (<see cref="OnScreen.PerformSlowPinch"/>: Appium can't play it).
     /// </summary>
     public static void ZoomInRestingOneFingerFirst(AndroidDriver driver, Rectangle media)
     {
-        var x = media.Left + (media.Width / 2);
-        var y = media.Top + (media.Height / 2);
-        var start = media.Width / 12;
-        var end = media.Width / 3;
-        var firstFrom = new Point(x - start, y);
-        var firstTo = new Point(x - end, y);
-        var secondFrom = new Point(x + start, y);
-        var secondTo = new Point(x + end, y);
-
-        // Each sequence's n-th action plays with the other's: the first finger lands and rests, the second lands, then
-        // both move apart and lift. Each starts with a move to where it lands: UiAutomator2 refuses a touch finger
-        // whose first action has no point.
-        var firstFinger = new PointerInputDevice(PointerKind.Touch, "first");
-        var first = new ActionSequence(firstFinger, 0);
-        first.AddAction(firstFinger.CreatePointerMove(CoordinateOrigin.Viewport, firstFrom.X, firstFrom.Y, TimeSpan.Zero));
-        first.AddAction(firstFinger.CreatePointerDown(MouseButton.Touch));
-        first.AddAction(firstFinger.CreatePause(Rest));
-        first.AddAction(firstFinger.CreatePause(TimeSpan.Zero));
-        first.AddAction(firstFinger.CreatePause(TimeSpan.Zero));
-        first.AddAction(firstFinger.CreatePointerMove(CoordinateOrigin.Viewport, firstTo.X, firstTo.Y, TimeSpan.FromMilliseconds(500)));
-        first.AddAction(firstFinger.CreatePointerUp(MouseButton.Touch));
-
-        var secondFinger = new PointerInputDevice(PointerKind.Touch, "second");
-        var second = new ActionSequence(secondFinger, 0);
-        second.AddAction(secondFinger.CreatePointerMove(CoordinateOrigin.Viewport, secondFrom.X, secondFrom.Y, TimeSpan.Zero));
-        second.AddAction(secondFinger.CreatePause(TimeSpan.Zero));
-        second.AddAction(secondFinger.CreatePause(Rest));
-        second.AddAction(secondFinger.CreatePause(TimeSpan.Zero));
-        second.AddAction(secondFinger.CreatePointerDown(MouseButton.Touch));
-        second.AddAction(secondFinger.CreatePointerMove(CoordinateOrigin.Viewport, secondTo.X, secondTo.Y, TimeSpan.FromMilliseconds(500)));
-        second.AddAction(secondFinger.CreatePointerUp(MouseButton.Touch));
-
-        OnScreen.PerformPinch(driver, first, (firstFrom, firstTo), second, (secondFrom, secondTo));
+        var center = new Point(media.Left + (media.Width / 2), media.Top + (media.Height / 2));
+        OnScreen.PerformSlowPinch(driver, center, media.Width / 12, media.Width / 3, Rest);
     }
 
     /// <summary>Long presses <paramref name="media"/> at its middle, with UiAutomator's long click.</summary>
