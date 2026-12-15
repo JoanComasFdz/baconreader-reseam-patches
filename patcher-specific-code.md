@@ -58,6 +58,62 @@ private val target = method("target") { strings("...") }
 - Debug names on `method(...)`, `point(...)` and `klass(...) { }`: `method("tokenRequest")`.
 - High-level edits: `replaceAllStrings`, `alwaysReturn`, `redirectTo`, `before`/`after`.
 
+## Recipes
+
+The edits the patches make most, each with a patch that makes it. Reseam's SDK ships no sources: these and the patches
+are its documentation. "Ext" is the extension's generated binding (`com.joancomasfdz.baconreader.<name>.bindings.<Name>`).
+
+| To… | Write | As in |
+|---|---|---|
+| Return a constant, or do nothing | `target.alwaysReturn(value)`; `alwaysReturn()` for a `void` method | [Fix Imgur API](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/FixImgurApiPatch.kt), [Disable feedback popup](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/misc/DisableFeedbackPopupPatch.kt) |
+| Call the extension first, and maybe return | `target.before { Ext.f(param(0)); whenTrue(Ext.g(param(0))) { returnTrue() } }` | [Fix list thumbnails](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/FixListThumbnailsPatch.kt) (`canShowThumbnail`) |
+| Change what a method returns | `target.after { returnValue(Ext.f(result)) }`; `thisObject.field(f)` reads the object's field | [Show user avatars](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/comments/UserAvatarsPatch.kt) (`commentSubText`), [Fix Imgur API](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/FixImgurApiPatch.kt) |
+| Redirect one call to the extension | `target.point("name") { invokeVirtual { owner("java.net.URL"); name("openConnection") } }`, then `.redirectTo(Ext.f)`. The static `f` takes the receiver, then the call's arguments, and returns what the call returned | [Imgur proxy](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/ImgurProxyPatch.kt), [Fix Redgifs API](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/FixRedgifsApiPatch.kt) |
+| Act at a call, with its arguments | `.point(…).captureArgumentAs("view", 0)`, then `before { … }` or `after { Ext.f(capture("view")) }`; `returnVoid()` in it leaves the method there | [Show user avatars](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/comments/UserAvatarsPatch.kt) (`setTextOf`), [Fix list thumbnails](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/FixListThumbnailsPatch.kt) (`thumbnailInto`) |
+| Change a field the method reads | `.point { field { owner(…); name(…) } }.captureAs("x")`, then `after { capture("x").assign(Ext.f(…)) }` | [Fix list thumbnails](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/FixListThumbnailsPatch.kt) (`listGallery`) |
+| Keep a value between two points of a method | `val v = target.reserveLocal("v", TYPE)`, then `local(v).assign(…)` and `local(v)` | [Fix list thumbnails](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/FixListThumbnailsPatch.kt) (`loadThumbnail`) |
+| Set a field | `thisObject.set(field, value)`; `whenNotNull(x) { … }` for a nullable value | [Text post icon](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/posts/TextPostIconPatch.kt), [Save RedGIFs videos](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/SaveRedgifsVideosPatch.kt) |
+| Run an edit only while a setting is on | `gate(Settings.x) { target.alwaysReturn() }` | [Embed comment images](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/comments/EmbedCommentImagesPatch.kt) |
+| Replace a string in a method | `target.method.replaceAllStrings(old, new)` | [Spoof client](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/account/SpoofClientPatch.kt) |
+| Add a field to an app class | `klass(X).classDef.addField(NewField(…))` | [Show user avatars](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/comments/UserAvatarsPatch.kt) |
+| Make an app class public | `bytecode.findClass(X)`, then `setAccessFlags(… or AccessFlags.PUBLIC)` | [core/ThreadAccess.kt](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/core/ThreadAccess.kt) |
+| Pick one of overloaded methods | `method("x") { params(Type.String, Type.Int) }`, `returns(Type.Boolean)`, `params()` for none | [Imgur proxy](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/media/ImgurProxyPatch.kt), [Remove awards](apps/baconreader/patch/src/main/kotlin/com/joancomasfdz/patches/baconreader/posts/RemoveAwardsPatch.kt) |
+
+- **A target matches exactly one method.** Patching fails with "2 methods matched '…'" otherwise: add `params(…)` or
+  `returns(…)` until one is left.
+- **A point's instruction must be in that method.** "no instruction sequence matched in …" means the call or field is
+  in another method, such as a lazy `getResponseCode()` that opens the connection an `openConnection(String, int)` only
+  prepared. Read the method's smali (apktool) before writing the point.
+- **An extension function a patch calls** is `@Export` on a top-level function of a `@file:JvmName("Name")` file, or
+  `@Export @JvmStatic` in an `object`, when Kotlin code calls it too (`ImgurProxy` in `common`).
+
+### The same edit in Morphe
+
+The other repo's `patcher-specific-code.md` has these recipes for Morphe. Porting a patch from one to the other:
+
+| Reseam | Morphe |
+|---|---|
+| `alwaysReturn(value)` | `method.returnEarly(value)` |
+| `before { … }` | `addInstruction(0, "invoke-static …")` |
+| `before { whenTrue(…) { returnTrue() } }` | `addInstructionsWithLabels(0, "…if-eqz v0, :original…", ExternalLabel("original", getInstruction(0)))` |
+| `after { returnValue(…) }` | a fingerprint whose filter finds the return (`opcode(Opcode.RETURN_OBJECT)`), then `addInstructions(returnIndex, …)`: the call and its `move-result` into the returned register |
+| `point { invokeVirtual { … } }.redirectTo(…)` | a fingerprint with `filters = listOf(methodCall(…))`, then `replaceInstruction(index, "invoke-static { v$registerC, … }, …")` |
+| `captureArgumentAs`, `capture(…)` | the call's registers: `getInstruction<FiveRegisterInstruction>(index).registerC`, `D`… |
+| `replaceAllStrings` | `replaceInstruction(index, "const-string v$register, …")` |
+| `classDef.addField(NewField(…))` | `mutableClassDefBy(X).fields.add(ImmutableField(…))` |
+| `method("x") { params(…); returns(…) }` | `Fingerprint(definingClass, name, returnType, parameters)` |
+| `choice` | `IntegerSetting`, `listPreference(context, setting, entryCount)`: values `0`… |
+| `text` | `StringSetting`, `singleLineTextPreference` or `multiLineTextPreference` |
+| An extension's `@Export` function | a `public static` method of a `<Name>Patch` Java class |
+
+### What extension code can count on
+
+- **Glide keeps an image by the address the app asked for** (`GlideUrl`), not by where a hook fetched it from. A hook
+  below Glide (Imgur proxy's, on its connection) doesn't change its cache: once loaded, the same address shows from the
+  cache and reaches no server, which an e2e round that loads it again must allow for.
+- **"E2E fake Reddit" moves addresses in code, not in data:** a URL prefix written in an extension moves to the fake; a
+  post's address stays as Reddit sends it (`tests/BaconReader.FakeReddit/README.md`, "Real addresses in content").
+
 ## Options and settings
 
 - **Option descriptions are not trimmed.** Write them as one-line strings, never `"""` blocks. Patch descriptions are trimmed.
