@@ -153,6 +153,15 @@ fun onImageUnreadable(handler: Any?, url: String?) {
     }
 }
 
+/**
+ * The URL the app plays a Reddit video by, at the end of RedditVideo.getUrl(): its DASH playlist,
+ * "&amp;" unescaped, else the app's own choice (its HLS playlist). Reddit now encodes new videos
+ * only as CMAF files with a DASH playlist: the HLS playlist their post still names answers 403.
+ */
+@Export
+fun redditVideoUrl(dashUrl: String?, appUrl: String?): String? =
+    if (dashUrl.isNullOrEmpty()) appUrl else unescape(dashUrl)
+
 /** Remembers the URL the app's video player plays, for the details. */
 @Export
 fun onPlayVideo(handler: Any?, url: String?) {

@@ -274,8 +274,6 @@
     <string name="patch_fix_open_in_browser_and_share_description">Makes \"Open in Browser\" and \"Share\" in BaconReader\'s browser use the page it shows, not the first one.</string>
     <string name="patch_prompt_to_open_reddit_links">Prompt to open Reddit links</string>
     <string name="patch_prompt_to_open_reddit_links_description">Asks once to set up Reddit links to open in BaconReader, which Android doesn\'t let the app do by itself.</string>
-    <string name="patch_fix_reddit_videos">Fix Reddit videos</string>
-    <string name="patch_fix_reddit_videos_description">Plays Reddit videos by their DASH playlist, which every one has, instead of the HLS playlist Reddit\'s newer videos don\'t have.</string>
     <string name="patch_fix_empty_saved_files">Fix empty saved files</string>
     <string name="patch_fix_empty_saved_files_description">Fixes saving media to the device also creating an empty file.</string>
     <string name="patch_fix_imgur_api">Fix Imgur API</string>
@@ -289,7 +287,7 @@
     <string name="patch_fix_redgifs_api">Fix Redgifs API</string>
     <string name="patch_fix_redgifs_api_description">Makes Redgifs videos play again.</string>
     <string name="patch_improve_post_media_loading">Improve post media loading</string>
-    <string name="patch_improve_post_media_loading_description">Shows a progress bar, the downloaded size and, by a setting, a still preview while post media and gallery images load, uses small previews for the thumbnails of galleries, shows a message instead of a broken page when a RedGIFs video was deleted, shows the details of why media failed to load, and adds settings for which link post pages run JavaScript.</string>
+    <string name="patch_improve_post_media_loading_description">Shows a progress bar, the downloaded size and, by a setting, a still preview while post media and gallery images load, uses small previews for the thumbnails of galleries, shows a message instead of a broken page when a RedGIFs video was deleted, plays Reddit videos by their DASH playlist, which Reddit\'s newer videos have instead of an HLS one, shows the details of why media failed to load, and adds settings for which link post pages run JavaScript.</string>
     <string name="patch_save_videos_with_sound">Save videos with sound</string>
     <string name="patch_save_videos_with_sound_description">Adds the sound to Reddit videos saved with \"Save to device\", which were saved without it.</string>
     <string name="patch_save_redgifs_videos">Save RedGIFs videos</string>
