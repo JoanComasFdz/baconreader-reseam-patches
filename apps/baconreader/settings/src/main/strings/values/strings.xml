@@ -132,7 +132,9 @@
     <!-- Load more comments -->
     <string name="section_clearer_quotes">Quotes</string>
     <string name="quote_line_color">Quote line color</string>
-    <string name="quote_line_color_summary">The color of the line beside quotes. The theme\'s colors are those of BaconReader\'s theme in use</string>
+    <string name="quote_line_color_summary">The color of the line beside quotes</string>
+    <string name="quote_line_color_choice">Quote line color</string>
+    <string name="quote_line_color_choice_summary">The color of the line beside quotes</string>
     <string name="quote_line_color_user_names">Theme: user names</string>
     <string name="quote_line_color_upvotes">Theme: upvotes</string>
     <string name="quote_line_color_downvotes">Theme: downvotes</string>

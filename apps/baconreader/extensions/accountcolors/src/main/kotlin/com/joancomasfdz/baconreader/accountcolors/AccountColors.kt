@@ -6,24 +6,19 @@
 package com.joancomasfdz.baconreader.accountcolors
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
-import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Adapter
-import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import app.reseam.runtime.Export
 import com.joancomasfdz.baconreader.common.ColorPalette
+import com.joancomasfdz.baconreader.common.ColorPicker
 import com.joancomasfdz.baconreader.common.ErrorDialog
 import com.joancomasfdz.baconreader.settings.AccountColorsSettings
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
@@ -46,8 +41,6 @@ private const val TAG_ACCOUNT = 110
 
 private const val CIRCLE_DP = 20
 private const val CIRCLE_TOUCH_DP = 40
-private const val SWATCH_DP = 36
-private const val SWATCH_CELL_DP = 56
 private const val LINE_DP = 3
 
 private var preferences: SharedPreferences? = null
@@ -153,63 +146,31 @@ private fun addCircle(row: RelativeLayout): ImageView? {
 }
 
 private fun showCircle(circle: ImageView, name: String) {
-    circle.setImageDrawable(circleDrawable(circle, colorOf(name), CIRCLE_DP, selected = false))
+    circle.setImageDrawable(ColorPicker.circle(circle, colorOf(name), CIRCLE_DP, selected = false))
     circle.contentDescription = BaconReaderStrings.accountColorDescription(name)
 }
 
 private fun pickColor(circle: ImageView, name: String) {
     try {
-        val context = circle.context
-        val density = context.resources.displayMetrics.density
+        val palette = ColorPalette.colors
         val current = colorOf(name)
-        val grid = GridLayout(context)
-        grid.columnCount = 4
-        val padding = dp(16, density)
-        grid.setPadding(padding, padding, padding, 0)
-        var dialog: AlertDialog? = null
-        for (entry in ColorPalette.colors) {
-            val color = entry.color
-            val colorName = entry.name
-            val swatch = ImageView(context)
-            swatch.scaleType = ImageView.ScaleType.CENTER
-            swatch.setImageDrawable(circleDrawable(swatch, color, SWATCH_DP, color == current))
-            swatch.contentDescription = colorName
-            swatch.setOnClickListener {
-                setColor(name, color)
-                showCircle(circle, name)
-                dialog?.dismiss()
-            }
-            grid.addView(
-                swatch,
-                ViewGroup.LayoutParams(dp(SWATCH_CELL_DP, density), dp(SWATCH_CELL_DP, density)),
-            )
-        }
-        dialog =
-            AlertDialog.Builder(context)
-                .setTitle(BaconReaderStrings.accountColorTitle(name))
-                .setView(centered(grid))
-                .setNegativeButton(BaconReaderStrings.accountColorNone) { _, _ ->
+        ColorPicker.show(
+            circle.context,
+            BaconReaderStrings.accountColorTitle(name),
+            palette.map { ColorPicker.Swatch(it.color, it.name) },
+            palette.indexOfFirst { it.color == current }.takeIf { it >= 0 },
+            BaconReaderStrings.accountColorNone to
+                {
                     setColor(name, null)
                     showCircle(circle, name)
-                }
-                .show()
+                },
+        ) { index ->
+            setColor(name, palette[index].color)
+            showCircle(circle, name)
+        }
     } catch (t: Throwable) {
         ErrorDialog.report(TAG, "Could not show the account colors", t)
     }
-}
-
-/** The swatches in the middle of the dialog, which is wider than them. */
-private fun centered(grid: GridLayout): View {
-    val frame = FrameLayout(grid.context)
-    frame.addView(
-        grid,
-        FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.CENTER_HORIZONTAL,
-        ),
-    )
-    return frame
 }
 
 private fun setColor(name: String, color: Int?) {
@@ -269,28 +230,6 @@ private class ToolbarLine(private val toolbar: View) {
     }
 }
 
-/** A filled circle of [color], or an outlined one in the theme's secondary color without one. */
-private fun circleDrawable(
-    view: View,
-    color: Int?,
-    sizeDp: Int,
-    selected: Boolean,
-): GradientDrawable {
-    val density = view.resources.displayMetrics.density
-    val circle = GradientDrawable()
-    circle.shape = GradientDrawable.OVAL
-    val size = dp(sizeDp, density)
-    circle.setSize(size, size)
-    if (color == null) {
-        circle.setColor(Color.TRANSPARENT)
-        circle.setStroke(dp(2, density), secondaryColor(view))
-    } else {
-        circle.setColor(color)
-        if (selected) circle.setStroke(dp(3, density), secondaryColor(view))
-    }
-    return circle
-}
-
 private fun colorOf(name: String): Int? {
     val preferences = preferences ?: return null
     val key = key(name)
@@ -301,13 +240,3 @@ private fun colorOf(name: String): Int? {
 private fun key(name: String) = KEY_PREFIX + name.lowercase(Locale.ROOT)
 
 private fun dp(value: Int, density: Float) = (value * density).roundToInt()
-
-/** The color of the app's secondary icons and text in the current theme. */
-private fun secondaryColor(view: View): Int {
-    val array = view.context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary))
-    try {
-        return array.getColor(0, 0xFF888888.toInt())
-    } finally {
-        array.recycle()
-    }
-}

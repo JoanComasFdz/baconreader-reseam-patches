@@ -5,11 +5,18 @@ package com.joancomasfdz.baconreader.settings
 
 import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
+import app.reseam.patch.settings.action
 import app.reseam.patch.settings.choice
 
 object ClearerQuotesSettings : SettingsGroup(BaconReaderStrings) {
-    /** The theme's colors first, then Account colors' palette (common's ColorPalette keys). */
-    val quoteLineColor by
+    /** Opens the circles to pick [quoteLineColorChoice] with, and shows its name. */
+    val quoteLineColor by action(key = "clearer_quotes.pick_quote_line_color")
+
+    /**
+     * The color picked, hidden: the theme's colors first, then Account colors' palette (common's
+     * ColorPalette keys). A choice, so that settings export and import carry it.
+     */
+    val quoteLineColorChoice by
         choice(
             default = "user_names",
             choices =

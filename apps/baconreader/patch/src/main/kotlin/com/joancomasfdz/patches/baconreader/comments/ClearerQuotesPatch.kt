@@ -9,6 +9,9 @@ import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.redirectTo
+import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.onShown
+import app.reseam.patch.settings.onSummary
 import app.reseam.patch.settings.section
 import com.joancomasfdz.baconreader.quotes.bindings.ClearerQuotes
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
@@ -34,6 +37,7 @@ val clearerQuotes =
                 SettingsPages.Comments,
                 BaconReaderStrings.sectionClearerQuotes,
                 ClearerQuotesSettings.quoteLineColor,
+                ClearerQuotesSettings.quoteLineColorChoice,
             ),
         )
 
@@ -45,13 +49,22 @@ val clearerQuotes =
             val userNames = themeColor("linkColor")
             val upvotes = themeColor("upvoteColor")
             val downvotes = themeColor("downvoteColor")
+            val text = themeColor("textColor")
             appEntry {
                 ClearerQuotes.init(
                     int(userNames.toInt()),
                     int(upvotes.toInt()),
                     int(downvotes.toInt()),
+                    int(text.toInt()),
                 )
             }
+            // A row that opens the colors as circles, as Account colors does, over the choice that
+            // keeps the color picked, which the settings don't show.
+            onAction(ClearerQuotesSettings.quoteLineColor) { ClearerQuotes.pickColor(activity) }
+            onSummary(ClearerQuotesSettings.quoteLineColor) {
+                returnValue(ClearerQuotes.summary())
+            }
+            onShown(ClearerQuotesSettings.quoteLineColorChoice) { returnFalse() }
             quoteSpanSet.redirectTo(ClearerQuotes.setQuote)
         }
     }

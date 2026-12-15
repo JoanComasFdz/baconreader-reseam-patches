@@ -5,6 +5,7 @@
 
 package com.joancomasfdz.baconreader.quotes
 
+import android.app.Activity
 import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -14,6 +15,9 @@ import android.text.style.QuoteSpan
 import android.util.Log
 import app.reseam.runtime.Export
 import com.joancomasfdz.baconreader.common.ColorPalette
+import com.joancomasfdz.baconreader.common.ColorPicker
+import com.joancomasfdz.baconreader.common.ErrorDialog
+import com.joancomasfdz.baconreader.settings.BaconReaderStrings
 import com.joancomasfdz.baconreader.settings.ClearerQuotesSettings
 import com.onelouder.baconreader.utils.ThemeHelper
 
@@ -26,37 +30,90 @@ private const val STRIPE_DP = 3f
 private const val GAP_DP = 8f
 
 /**
- * The theme attributes of user names', upvotes' and downvotes' colors, as the app resolves them.
+ * The ids of the theme attributes of user names', upvotes', downvotes' and the text's colors, which
+ * the app's ThemeHelper holds for the theme in use.
  */
 @Volatile private var userNamesAttribute = 0
 @Volatile private var upvotesAttribute = 0
 @Volatile private var downvotesAttribute = 0
+@Volatile private var textAttribute = 0
 
 /** Called when the app starts, with the ids of the theme attributes of the theme's colors. */
 @Export
-fun init(userNames: Int, upvotes: Int, downvotes: Int) {
+fun init(userNames: Int, upvotes: Int, downvotes: Int, text: Int) {
     userNamesAttribute = userNames
     upvotesAttribute = upvotes
     downvotesAttribute = downvotes
+    textAttribute = text
 }
 
+/** A color "Quote line color" offers: [key] is its saved value. */
+private class LineColor(val key: String, val name: String, val color: () -> Int)
+
+/** The theme's colors, in the theme in use, then Account colors' palette. */
+private val lineColors: List<LineColor>
+    get() =
+        listOf(
+            LineColor("user_names", BaconReaderStrings.quoteLineColorUserNames) {
+                ThemeHelper.getData(userNamesAttribute)
+            },
+            LineColor("upvotes", BaconReaderStrings.quoteLineColorUpvotes) {
+                ThemeHelper.getData(upvotesAttribute)
+            },
+            LineColor("downvotes", BaconReaderStrings.quoteLineColorDownvotes) {
+                ThemeHelper.getData(downvotesAttribute)
+            },
+            LineColor("text", BaconReaderStrings.quoteLineColorText) {
+                ThemeHelper.getData(textAttribute)
+            },
+        ) + ColorPalette.colors.map { entry -> LineColor(entry.key, entry.name) { entry.color } }
+
+/** The color picked, or the default, the theme's user names, for a value no longer offered. */
+private fun picked(): LineColor {
+    val colors = lineColors
+    val key = ClearerQuotesSettings.quoteLineColorChoice.value
+    return colors.firstOrNull { it.key == key } ?: colors.first()
+}
+
+/** The summary of "Quote line color" in the settings: the name of the color picked. */
+@Export fun summary(): String = picked().name
+
 /**
- * The color "Quote line color" picks: one of the theme's, which ThemeHelper holds for the theme in
- * use, or one of [ColorPalette]'s. Null for the text's own color.
+ * Called by a tap on "Quote line color" in the settings: shows its colors as circles, as Account
+ * colors does, and saves the one tapped.
  */
-private fun lineColor(): Int? {
-    val key = ClearerQuotesSettings.quoteLineColor.value
-    return when (key) {
-        "text" -> null
-        "upvotes" -> ThemeHelper.getData(upvotesAttribute)
-        "downvotes" -> ThemeHelper.getData(downvotesAttribute)
-        else -> ColorPalette.colorOf(key) ?: ThemeHelper.getData(userNamesAttribute)
+@Export
+fun pickColor(activity: Activity?) {
+    if (activity == null) return
+    try {
+        val colors = lineColors
+        val picked = picked()
+        ColorPicker.show(
+            activity,
+            BaconReaderStrings.quoteLineColor,
+            colors.map { ColorPicker.Swatch(it.color(), it.name) },
+            colors.indexOfFirst { it.key == picked.key },
+            null,
+        ) { index ->
+            ClearerQuotesSettings.quoteLineColorChoice.value = colors[index].key
+        }
+    } catch (t: Throwable) {
+        ErrorDialog.report(TAG, "Could not show the quote line colors", t)
     }
 }
 
 /**
+ * The color "Quote line color" picks. Null for the theme's text: the line then takes the color of
+ * the quote's own text.
+ */
+private fun lineColor(): Int? {
+    val picked = picked()
+    return if (picked.key == "text") null else picked.color()
+}
+
+/**
  * Called in place of the app's `setSpan` for a quote: sets a [QuoteBar] instead of Android's
- * default `QuoteSpan`, a 2 px blue line 2 px from the text.
+ * default `QuoteSpan`, a 2 px pure blue line 2 px from the text.
  */
 @Export
 @Suppress("UNUSED_PARAMETER")
