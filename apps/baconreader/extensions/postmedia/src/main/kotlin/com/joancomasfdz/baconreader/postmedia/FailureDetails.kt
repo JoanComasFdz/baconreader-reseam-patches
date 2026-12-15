@@ -12,6 +12,7 @@ import android.util.Log
 import android.util.TypedValue
 import android.widget.TextView
 import com.joancomasfdz.baconreader.common.ErrorDialog
+import com.joancomasfdz.baconreader.common.ImgurProxy
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
 import java.net.HttpURLConnection
 import java.net.URL
@@ -73,7 +74,7 @@ internal class CheckedAgain(val answer: String?, val error: Throwable?)
 internal fun checkAgain(url: String): CheckedAgain {
     var connection: HttpURLConnection? = null
     return try {
-        connection = URL(url).openConnection() as HttpURLConnection
+        connection = URL(ImgurProxy.url(url)).openConnection() as HttpURLConnection
         connection.connectTimeout = CHECK_TIMEOUT_MS
         connection.readTimeout = CHECK_TIMEOUT_MS
         val status = connection.responseCode

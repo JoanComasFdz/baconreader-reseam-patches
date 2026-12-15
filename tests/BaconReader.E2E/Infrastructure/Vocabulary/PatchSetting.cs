@@ -47,6 +47,12 @@ public partial record PatchSetting
     /// <summary>"Clearer quotes"' row in the Comments page's "Quotes" section: it opens the colors as circles.</summary>
     public partial record QuoteLineColor;
 
+    /// <summary>"Imgur proxy"'s choice of proxy, in the Images and videos page's "Imgur" section.</summary>
+    public partial record ImgurProxy;
+
+    /// <summary>"Imgur proxy"'s address of the custom proxy, in the same section.</summary>
+    public partial record CustomProxyUrl;
+
     /// <summary>What the app shows that no case names yet: a failing assertion names it as the app shows it.</summary>
     public partial record Unlisted(string Shown);
 }
@@ -81,6 +87,8 @@ public static class PatchSettingShowing
         new PatchSetting.AccountColors(),
         new PatchSetting.OpenWebPagesInBrowser(),
         new PatchSetting.QuoteLineColor(),
+        new PatchSetting.ImgurProxy(),
+        new PatchSetting.CustomProxyUrl(),
     ];
 
     /// <summary>What the app shows for <paramref name="value"/>.</summary>
@@ -110,6 +118,8 @@ public static class PatchSettingShowing
             accountColors => "Account colors",
             openWebPagesInBrowser => "Open web pages in the browser",
             quoteLineColor => "Quote line color",
+            imgurProxy => "Imgur proxy",
+            customProxyUrl => "Custom proxy URL",
             unlisted => unlisted.Shown);
 
     /// <summary>The case the app's <paramref name="shown"/> text names, or <see cref="PatchSetting.Unlisted"/>.</summary>

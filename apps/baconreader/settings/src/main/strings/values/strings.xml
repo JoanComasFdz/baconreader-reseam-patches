@@ -85,6 +85,15 @@
     <string name="post_media_loading_failed">Media failed to load</string>
     <string name="post_media_error_details">Error details</string>
     <string name="thumbnail_blurred">Blurred thumbnail</string>
+    <!-- Imgur proxy -->
+    <string name="section_imgur_proxy">Imgur</string>
+    <string name="imgur_proxy">Imgur proxy</string>
+    <string name="imgur_proxy_summary">Loads Imgur\'s images through another site, for where Imgur is blocked. DuckDuckGo loads images and GIFs, but not Imgur\'s videos or albums</string>
+    <string name="imgur_proxy_off">Off</string>
+    <string name="imgur_proxy_duckduckgo">DuckDuckGo</string>
+    <string name="imgur_proxy_custom">Custom</string>
+    <string name="imgur_proxy_custom_url">Custom proxy URL</string>
+    <string name="imgur_proxy_custom_url_summary">Used when Imgur proxy is Custom: what goes before an Imgur image\'s address, such as https://external-content.duckduckgo.com/iu/?u= for DuckDuckGo. When it ends with \"=\", the address is encoded</string>
     <!-- Save RedGIFs videos -->
     <string name="save_redgifs_videos_failed">Couldn\'t get this RedGIFs video</string>
     <!-- Prompt to open Reddit links -->
@@ -269,6 +278,8 @@
     <string name="patch_fix_empty_saved_files_description">Fixes saving media to the device also creating an empty file.</string>
     <string name="patch_fix_imgur_api">Fix Imgur API</string>
     <string name="patch_fix_imgur_api_description">Makes Imgur albums and galleries load again, and image uploads in comments and posts work.</string>
+    <string name="patch_imgur_proxy">Imgur proxy</string>
+    <string name="patch_imgur_proxy_description">Adds a setting to load Imgur\'s images through a proxy, such as DuckDuckGo\'s, where Imgur is blocked.</string>
     <string name="patch_fix_list_thumbnails">Fix list thumbnails</string>
     <string name="patch_fix_list_thumbnails_description">Fixes empty thumbnails in the post list, shows a preview as thumbnail for link posts and crossposted galleries and as image in the card of galleries, and blurs the thumbnails of NSFW and spoiler posts.</string>
     <string name="patch_fix_meme_templates">Fix meme templates</string>

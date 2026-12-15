@@ -104,6 +104,30 @@ public sealed class PatchesSettings(AndroidDriver driver)
     /// <summary>Selects <paramref name="choice"/> among the setting's choices, which closes them.</summary>
     public Task SelectAsync(AvatarSize choice) => OnScreen.PressAsync(driver, Titled(choice.ToShownText()));
 
+    /// <summary>Waits until the choices of a setting show <paramref name="choice"/>.</summary>
+    public Task WaitUntilChoiceShownAsync(ImgurProxyChoice choice) =>
+        Waiting.UntilShownAsync(driver, Titled(choice.ToShownText()), TimeSpan.FromSeconds(10), $"The choice \"{choice.ToShownText()}\"");
+
+    /// <summary>Selects <paramref name="choice"/> among the setting's choices, which closes them.</summary>
+    public Task SelectAsync(ImgurProxyChoice choice) => OnScreen.PressAsync(driver, Titled(choice.ToShownText()));
+
+    /// <summary>
+    /// The choices "Imgur proxy"'s dialog offers, top to bottom, and the one it marks selected: Reseam's dialog marks the
+    /// row of the choice in use, its text "selected", with a tick.
+    /// </summary>
+    public Task<ImgurProxyChoicesSnapshot> ReadImgurProxyChoicesAsync() =>
+        OnScreen.ReadAsync(driver, () =>
+        {
+            var shown = ImgurProxyChoiceShowing.Listed
+                .Select(choice => (choice, text: driver.FindElements(Titled(choice.ToShownText())).FirstOrDefault(found => found.Displayed)))
+                .Where(found => found.text is not null)
+                .OrderBy(found => found.text!.Location.Y)
+                .ToArray();
+            return new ImgurProxyChoicesSnapshot(
+                [.. shown.Select(found => found.choice)],
+                shown.FirstOrDefault(found => found.text!.GetAttribute("selected") == "true").choice);
+        });
+
     /// <summary>Waits until the setting's dialog closed, back on the page: <paramref name="setting"/>'s title shows alone.</summary>
     public Task WaitUntilDialogClosedAsync(PatchSetting setting) =>
         Waiting.UntilAsync(
@@ -228,6 +252,9 @@ public sealed class PatchesSettings(AndroidDriver driver)
                 .Select(found => found.setting),
         ]));
 }
+
+/// <summary>The choices "Imgur proxy" offers, top to bottom, and the one selected (null when none shows selected).</summary>
+public sealed record ImgurProxyChoicesSnapshot(ImmutableArray<ImgurProxyChoice> Choices, ImgurProxyChoice? Selected);
 
 /// <summary>What a page of the patches' settings shows: the settings it lists, top to bottom.</summary>
 public sealed record PatchesSettingsSnapshot(ImmutableArray<PatchSetting> Settings);
