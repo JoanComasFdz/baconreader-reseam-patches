@@ -26,6 +26,7 @@ What broke since 2023.
 | [Fix Reddit links](patches/fix-reddit-links.md) | Share links, video links and other Reddit links open in BaconReader instead of its browser. |
 | [Fix Open in Browser and Share](patches/fix-open-in-browser-and-share.md) | "Open in Browser" and "Share" in BaconReader's browser use the page it shows, not the one it opened first. |
 | [Save videos with sound](patches/save-videos-with-sound.md) | Reddit videos saved with "Save to device" keep their sound. |
+| [Save RedGIFs videos](patches/save-redgifs-videos.md) | RedGIFs videos save to the device with "Save", as GIFs and Reddit videos do. |
 | [Show request errors](patches/show-request-errors.md) | A failed Reddit request shows its real error instead of BaconReader's message that it stopped working in July 2023. |
 
 ## ✨ Features
@@ -34,7 +35,7 @@ What broke since 2023.
 |---|---|
 | [Reddit chat](patches/reddit-chat.md) | Reddit's chat inside BaconReader, with its unread messages counted and notified. |
 | [Embed comment images](patches/embed-comment-images.md) | Comments and post texts show their images, GIFs, emotes, Imgur albums and videos, and what YouTube, X and Bluesky |
-| [Improve post media loading](patches/improve-post-media-loading.md) | Post media shows how far its download is, galleries open faster, and you choose which link post pages run JavaScript. |
+| [Improve post media loading](patches/improve-post-media-loading.md) | Post media shows how far its download is and why it failed, galleries open faster, and you choose which link post pages run JavaScript. |
 | [Show tables](patches/show-tables.md) | Tables in comments and posts show as a grid of rows and columns. |
 | [Markdown editor](patches/markdown-editor.md) | A big text box with Reddit's formats above it and a character counter, for comments, replies, edits, messages and |
 | [Subreddit wikis](patches/subreddit-wikis.md) | A subreddit's wiki opens from its sidebar and from the post list's menu, and "Find in page" finds a text in it. |

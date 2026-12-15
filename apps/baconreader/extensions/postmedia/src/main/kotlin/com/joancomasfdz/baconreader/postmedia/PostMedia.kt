@@ -53,6 +53,9 @@ import retrofit2.Response
  * Views in a ViewOverlay are not in the accessibility tree: while the overlay shows, the
  * ViewFlipper's description tells its state ("Loading media, GIF · 80.6 MB", "Media failed to
  * load"), for screen readers and tests.
+ *
+ * When the media fails, an "Error details" button shows above the bar: what the post is, the URLs
+ * BaconReader loaded and the errors of the loaders that failed, to report.
  */
 
 private const val TAG = "PostMedia"
@@ -88,7 +91,10 @@ fun onStart(
     if (handler == null || flipper == null) return
     try {
         val overlay =
-            overlays.getOrPut(handler) { LoadingOverlay(flipper, WeakReference(videoHandler)) }
+            overlays.getOrPut(handler) {
+                LoadingOverlay(flipper, WeakReference(handler), WeakReference(videoHandler))
+            }
+        overlay.link = link
         overlay.show(if (PostMediaSettings.loadingPreview.value) stillPreviewUrl(link) else null)
 
         val gif = gifUrl(link)
@@ -106,14 +112,51 @@ fun onStart(
  */
 @Export fun loadsWithProgress(url: String?): Boolean = isGifUrl(url)
 
+/** Keeps Glide's error when it could not load an image or GIF: the app then tries OkHttp. */
+@Export
+fun onGlideFailed(handler: Any?, url: String?, error: Throwable?) {
+    val overlay = handler?.let { overlays[it] } ?: return
+    overlay.flipper.post { overlay.details.add("Image load (Glide)", url, error) }
+}
+
 /**
  * Shows the loading bar as failed where the app gives up loading an image or GIF: the OkHttp
  * download that follows a failed Glide load. The app only logs it and keeps the loading page.
  */
 @Export
-fun onImageLoadFailed(handler: Any?) {
+fun onImageLoadFailed(handler: Any?, url: String?, error: Throwable?) {
     val overlay = handler?.let { overlays[it] } ?: return
-    overlay.flipper.post { overlay.fail() }
+    overlay.flipper.post { overlay.fail("Image download (OkHttp)", url, error) }
+}
+
+/** The answer of the OkHttp download: the bar shows the failure when it is an error. */
+@Export
+fun onImageResponse(handler: Any?, url: String?, response: okhttp3.Response?) {
+    if (response == null || response.isSuccessful) return
+    val overlay = handler?.let { overlays[it] } ?: return
+    val answer = "HTTP ${response.code} ${response.message}".trim()
+    val requested = response.request.url.toString()
+    overlay.flipper.post {
+        // The URL answered, after redirects, when it is not the one asked for.
+        val where = if (requested == url) url else "$url\nAnswered by: $requested"
+        overlay.fail("Image download (OkHttp)", where, answer = answer)
+    }
+}
+
+/** The OkHttp download arrived, but Android could not make an image of it. */
+@Export
+fun onImageUnreadable(handler: Any?, url: String?) {
+    val overlay = handler?.let { overlays[it] } ?: return
+    overlay.flipper.post {
+        overlay.fail("Image download (OkHttp)", url, answer = "Not an image Android can read")
+    }
+}
+
+/** Remembers the URL the app's video player plays, for the details. */
+@Export
+fun onPlayVideo(handler: Any?, url: String?) {
+    val overlay = handler?.let { overlays[it] } ?: return
+    overlay.videoUrl = url
 }
 
 /**
@@ -125,9 +168,20 @@ fun onImageLoadFailed(handler: Any?) {
 fun onLargeImageFailed(target: Any?) {
     if (target == null || target.javaClass.name != LARGE_IMAGE_TARGET) return
     try {
-        val handler = target.javaClass.getDeclaredField("this$0")
-        handler.isAccessible = true
-        onImageLoadFailed(handler.get(target))
+        val field = target.javaClass.getDeclaredField("this$0")
+        field.isAccessible = true
+        val overlay = field.get(target)?.let { overlays[it] } ?: return
+        val url = overlay.resolvedUrl()
+        overlay.flipper.post { overlay.fail("Long image load (Glide)", url) }
+        // Glide's target is told no error: what the server answers when asked again tells why.
+        if (url != null) {
+            sizeLookup.execute {
+                val check = checkAgain(url)
+                overlay.flipper.post {
+                    overlay.details.add("Checked again", url, check.error, check.answer)
+                }
+            }
+        }
     } catch (exception: Exception) {
         Log.i(TAG, "Could not tell the image failed", exception)
     }
@@ -191,6 +245,29 @@ private fun stillPreviewUrl(link: Link?): String? {
 private fun firstPreviewImage(link: Link?): RedditPreviewImage? =
     link?.preview?.images?.firstOrNull()
 
+/** The post and the URLs of its media, a line each, for the details of a failure. */
+private fun mediaText(link: Link?, resolvedUrl: String?, videoUrl: String?): String = buildString {
+    fun line(name: String, value: String?) {
+        if (!value.isNullOrEmpty()) append(name).append(": ").append(value).append('\n')
+    }
+    line(
+        "Post",
+        link?.permalink?.let { if (it.startsWith("/")) "https://www.reddit.com$it" else it },
+    )
+    line("Title", link?.title)
+    line("Link", link?.url)
+    line("Domain", link?.domain)
+    line("Loaded", resolvedUrl)
+    line("Video", videoUrl)
+    val video = link?.media?.redditVideo
+    line("Reddit video DASH", video?.dashUrl)
+    line("Reddit video HLS", video?.hlsUrl)
+    line("Reddit video fallback", video?.fallbackUrl)
+    line("Reddit video status", video?.transcodingStatus)
+    line("GIF", gifUrl(link))
+    line("Preview", stillPreviewUrl(link))
+}
+
 /**
  * The still preview, label and progress bar, drawn above the media's ViewFlipper. It stays until
  * the page the app shows has content: an image in the photo or GIF view, a playing video, or any
@@ -198,6 +275,7 @@ private fun firstPreviewImage(link: Link?): RedditPreviewImage? =
  */
 private class LoadingOverlay(
     val flipper: ViewFlipper,
+    private val handler: WeakReference<Any>,
     private val videoHandler: WeakReference<VideoHandler?>,
 ) {
     private val root = FrameLayout(flipper.context)
@@ -209,6 +287,15 @@ private class LoadingOverlay(
     private var attached = false
     private var progressKnown = false
     private var failed = false
+
+    /** The post whose media this is. */
+    var link: Link? = null
+
+    /** The URL the video player plays, for a video. */
+    var videoUrl: String? = null
+
+    val details = FailureDetails()
+    private val detailsButton = detailsButton(flipper.context, accent, ::detailsText)
 
     /** The ViewFlipper's own description, given back when the overlay hides. */
     private var flipperDescription: CharSequence? = null
@@ -234,7 +321,11 @@ private class LoadingOverlay(
                     hide()
                     return
                 }
-                if (playerFailed() || offline()) fail()
+                val playerError = playerError()
+                when {
+                    playerError != null -> fail("Video player (ExoPlayer)", videoUrl, playerError)
+                    offline() -> fail("No connection", null)
+                }
                 flipper.postDelayed(this, TICK_MS)
             }
         }
@@ -296,6 +387,9 @@ private class LoadingOverlay(
         generation = Any()
         progressKnown = false
         failed = false
+        videoUrl = null
+        details.clear()
+        removeDetailsButton()
         DownloadProgress.showLoading(progress, accent)
         // The bar shows it is loading; the label only appears with a size.
         setLabel(null)
@@ -327,6 +421,7 @@ private class LoadingOverlay(
         attached = false
         flipper.removeCallbacks(ticker)
         flipper.overlay.remove(root)
+        removeDetailsButton()
         if (isLoadingDescription(flipper.contentDescription)) {
             flipper.contentDescription = flipperDescription
         }
@@ -409,13 +504,59 @@ private class LoadingOverlay(
             true
         }
 
-    /** The media could not be loaded: the bar stops and turns red. */
-    fun fail() {
-        if (!attached || failed) return
+    /**
+     * The media could not be loaded: the bar stops and turns red, and the details button shows.
+     * [step], [url], [error] and [answer] say what failed, for the details.
+     */
+    fun fail(step: String, url: String?, error: Throwable? = null, answer: String? = null) {
+        if (!attached) return
+        details.add(step, url, error, answer)
+        if (failed) return
         failed = true
         DownloadProgress.showFailed(progress)
         setLabel(null)
+        showDetailsButton()
     }
+
+    /**
+     * The button is a child of the ViewFlipper, after its pages, so that it gets the taps: views in
+     * its ViewOverlay don't. The app shows its pages by index, so one more child changes none, and
+     * showing a page hides it.
+     */
+    private fun showDetailsButton() {
+        if (detailsButton.parent != null) return
+        val context = flipper.context
+        flipper.addView(
+            detailsButton,
+            FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
+                )
+                .apply { bottomMargin = dp(context, 16) },
+        )
+        // ViewFlipper hides every child it adds but its first.
+        detailsButton.visibility = View.VISIBLE
+    }
+
+    private fun removeDetailsButton() {
+        (detailsButton.parent as? ViewGroup)?.removeView(detailsButton)
+    }
+
+    /** The post, the URLs BaconReader loaded for it, and what failed. */
+    private fun detailsText(): String =
+        details.text(flipper.context, mediaText(link, resolvedUrl(), videoUrl))
+
+    /** The URL the app resolved the post's link to, which it loads. */
+    fun resolvedUrl(): String? =
+        try {
+            val owner = handler.get() ?: return null
+            val field = owner.javaClass.getDeclaredField("resolvedUrl")
+            field.isAccessible = true
+            field.get(owner) as String?
+        } catch (exception: Exception) {
+            null
+        }
 
     /** Without a connection, the app's loaders give up without telling: link resolving, images. */
     @Suppress("DEPRECATION")
@@ -430,12 +571,13 @@ private class LoadingOverlay(
             false
         }
 
-    /** Whether the app's video player stopped with an error. */
-    private fun playerFailed(): Boolean =
+    /** The error the app's video player stopped with, or null. */
+    private fun playerError(): Throwable? =
         try {
-            flipper.displayedChild == PAGE_VIDEO && videoHandler.get()?.player?.playerError != null
+            if (flipper.displayedChild == PAGE_VIDEO) videoHandler.get()?.player?.playerError
+            else null
         } catch (throwable: Throwable) {
-            false
+            null
         }
 
     private fun layout() {
@@ -498,15 +640,6 @@ private fun accentColor(context: Context): Int {
 }
 
 private fun unescape(url: String?): String? = url?.replace("&amp;", "&")
-
-private fun dp(context: Context, value: Int): Int =
-    Math.round(
-        TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            value.toFloat(),
-            context.resources.displayMetrics,
-        )
-    )
 
 /**
  * Turns JavaScript on in the web view of a link post when the settings say the page runs it: all

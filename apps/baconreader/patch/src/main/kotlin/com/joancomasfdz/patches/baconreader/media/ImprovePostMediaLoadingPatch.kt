@@ -27,10 +27,10 @@ private const val GALLERY_VIEWER = "com.onelouder.baconreader.reddit_gallery.Red
 private const val IMAGE_HELPER = "com.onelouder.baconreader.imageutils.ImageHelper"
 
 // BaconReader shows only a spinner while post media loads, with no progress, and keeps it when
-// loading fails. Galleries download a full image for every thumbnail of their strip. A deleted
-// RedGIFs video shows RedGIFs' web page, which needs JavaScript, and the web view of link posts
-// runs JavaScript only for a list of sites from before most of today's web needed it, several of
-// which shut down, so many pages show nothing.
+// loading fails, without telling why. Galleries download a full image for every thumbnail of their
+// strip. A deleted RedGIFs video shows RedGIFs' web page, which needs JavaScript, and the web view
+// of link posts runs JavaScript only for a list of sites from before most of today's web needed it,
+// several of which shut down, so many pages show nothing.
 val improvePostMediaLoading =
     patch(BaconReaderStrings.patchImprovePostMediaLoading) {
         description(BaconReaderStrings.patchImprovePostMediaLoadingDescription)
@@ -64,14 +64,45 @@ val improvePostMediaLoading =
             }
 
             // When Glide fails, the app downloads the image with OkHttp. If that fails too, it only
-            // logs it and keeps the loading page: the bar shows the failure.
-            gifFallbackFailures.forEach {
-                it.before {
-                    PostMedia.onImageLoadFailed(
-                        thisObject.field(gifFallbackListener).field(glideListenerHandler)
-                    )
-                }
+            // logs it and keeps the loading page: the bar shows the failure. Each error is kept for
+            // the details button.
+            glideFailed.before {
+                PostMedia.onGlideFailed(
+                    thisObject.field(glideListenerHandler),
+                    thisObject.field(glideListenerUrl),
+                    param(0),
+                )
             }
+            gifFallbackFailure.before {
+                PostMedia.onImageLoadFailed(
+                    thisObject.field(gifFallbackListener).field(glideListenerHandler),
+                    thisObject.field(gifFallbackListener).field(glideListenerUrl),
+                    param(1),
+                )
+            }
+            gifFallbackResponse.before {
+                PostMedia.onImageResponse(
+                    thisObject.field(gifFallbackListener).field(glideListenerHandler),
+                    thisObject.field(gifFallbackListener).field(glideListenerUrl),
+                    param(1),
+                )
+            }
+            gifFallbackUnreadable.before {
+                PostMedia.onImageUnreadable(
+                    thisObject.field(gifFallbackListener).field(glideListenerHandler),
+                    param(0),
+                )
+            }
+            gifFallbackShowFailed.before {
+                PostMedia.onImageLoadFailed(
+                    thisObject.field(gifFallbackListener).field(glideListenerHandler),
+                    param(0),
+                    param(1),
+                )
+            }
+
+            // The URL the video player plays, for the details button.
+            displayVideo.before { PostMedia.onPlayVideo(thisObject, param(1)) }
 
             // With "elongated image support", images load into the app's view for long images,
             // whose Glide target has no failure handler.
@@ -148,19 +179,29 @@ private val handlerFlipper = handler.field("viewFlipper")
 private val handlerVideo = handler.field("videoHandler")
 private val handlerResolvedUrl = handler.field("resolvedUrl")
 
-// The OkHttp callback of loadGifContent's Glide listener, used when Glide could not load the
-// image. Its lambdas run when the response is not successful (4), no bitmap could be made (2), or
-// showing it threw (3).
+private val displayVideo =
+    handler.method("displayVideo") { params("android.content.Context", Type.String) }
+
+// loadGifContent's Glide listener. When Glide could not load the image, it downloads it with
+// OkHttp.
+private val glideListener = klass("$POST_MEDIA_HANDLER\$4")
+private val glideFailed = glideListener.method("onLoadFailed")
+private val glideListenerHandler = glideListener.field("this\$0")
+private val glideListenerUrl = glideListener.field("val\$url")
+
+// The OkHttp callback of that download. onResponse runs the lambda 4 when the response is not
+// successful; the lambda 2 runs when no bitmap could be made of it, and 3 when showing it threw.
 private val gifFallback = klass("$POST_MEDIA_HANDLER\$4\$1")
-private val gifFallbackFailures =
-    listOf(gifFallback.method("onFailure")) +
-        listOf(2, 3, 4).map {
-            gifFallback.method(
-                "lambda\$onResponse\$$it\$com-onelouder-baconreader-PostMediaHandler\$4\$1"
-            )
-        }
+private val gifFallbackFailure = gifFallback.method("onFailure")
+private val gifFallbackResponse = gifFallback.method("onResponse")
+private val gifFallbackUnreadable = gifFallbackLambda(2)
+private val gifFallbackShowFailed = gifFallbackLambda(3)
 private val gifFallbackListener = gifFallback.field("this\$1")
-private val glideListenerHandler = klass("$POST_MEDIA_HANDLER\$4").field("this\$0")
+
+private fun gifFallbackLambda(index: Int) =
+    gifFallback.method(
+        "lambda\$onResponse\$$index\$com-onelouder-baconreader-PostMediaHandler\$4\$1"
+    )
 
 private val glideTargetFailed =
     klass("com.bumptech.glide.request.target.CustomTarget").method("onLoadFailed") {

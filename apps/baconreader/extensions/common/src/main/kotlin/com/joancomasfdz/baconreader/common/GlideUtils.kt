@@ -35,14 +35,15 @@ object GlideUtils {
     interface LoadCallback {
         fun onReady()
 
-        fun onFailed()
+        /** [error] is why the last attempt failed, or null when Glide does not tell. */
+        fun onFailed(error: Throwable?)
     }
 
     /** Retrying only helps when the failure was not a permanent one. */
     private interface RequestCallback {
         fun onReady()
 
-        fun onFailed(retry: Boolean)
+        fun onFailed(retry: Boolean, error: Throwable?)
     }
 
     // The last request of each view, so a retry does not replace what the view shows now.
@@ -131,7 +132,7 @@ object GlideUtils {
                             callback?.onReady()
                         }
 
-                        override fun onFailed(retry: Boolean) {
+                        override fun onFailed(retry: Boolean, error: Throwable?) {
                             // Try again, unless the view shows something else now.
                             if (retry && attempt < MAX_ATTEMPTS && latest[imageView] === request) {
                                 imageView.postDelayed(
@@ -148,14 +149,14 @@ object GlideUtils {
                                             )
                                         } catch (exception: Exception) {
                                             Log.i(TAG, "Could not load the image again", exception)
-                                            callback?.onFailed()
+                                            callback?.onFailed(exception)
                                         }
                                     },
                                     RETRY_DELAY_MS * attempt,
                                 )
                                 return
                             }
-                            callback?.onFailed()
+                            callback?.onFailed(error)
                         }
                     }
                 )
@@ -192,7 +193,7 @@ object GlideUtils {
                         object : RequestCallback {
                             override fun onReady() {}
 
-                            override fun onFailed(retry: Boolean) {
+                            override fun onFailed(retry: Boolean, error: Throwable?) {
                                 if (latest[imageView] !== request) return
                                 if (!retry || attempt >= MAX_ATTEMPTS) {
                                     onFailed?.run()
@@ -243,7 +244,7 @@ object GlideUtils {
                 isFirstResource: Boolean,
             ): Boolean {
                 Log.i(TAG, "Could not load $model: $error")
-                callback.onFailed(isRetryable(error))
+                callback.onFailed(isRetryable(error), error)
                 return false
             }
         }
