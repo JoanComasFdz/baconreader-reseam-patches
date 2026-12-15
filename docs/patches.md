@@ -44,6 +44,7 @@ What broke since 2023.
 | [Flair filter](patches/flair-filter.md) | A "Flair" button in a subreddit's sort bar shows only the posts with the flairs you pick. |
 | [Inbox comment reply screen](patches/inbox-comment-reply-screen.md) | "Reply" in the inbox opens the full comment reply screen, with the message you're replying to. |
 | [Hide formatted spoilers](patches/hide-formatted-spoilers.md) | Every spoiler in comments and posts stays hidden until you tap it. |
+| [Clearer quotes](patches/clearer-quotes.md) | Quotes in comments and posts get a thicker line, set apart from their text, in a color you pick. |
 | [Text post icon](patches/text-post-icon.md) | Text posts in the post list get a page icon instead of a button that looks like a video's play button. |
 | [Prompt to open Reddit links](patches/prompt-to-open-reddit-links.md) | BaconReader asks once to set up Reddit links to open in it, which Android doesn't let an app do by itself. |
 | [Open web pages in the browser](patches/open-web-pages-in-browser.md) | Links to web pages open in your browser, while images, galleries and videos keep opening in BaconReader. |

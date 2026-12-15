@@ -54,6 +54,9 @@ public sealed class BaconReaderApp(
     /// <summary>"Color for &lt;user name&gt;", which an account's circle in the left menu opens ("Account colors").</summary>
     public AccountColorPicker AccountColorPicker { get; } = new(driver);
 
+    /// <summary>"Quote line color", the circles "Clearer quotes"' setting opens.</summary>
+    public QuoteLineColorPicker QuoteLineColorPicker { get; } = new(driver);
+
     /// <summary>The menu a message of the inbox opens when tapped.</summary>
     public MessageMenu MessageMenu { get; } = new(driver);
 
