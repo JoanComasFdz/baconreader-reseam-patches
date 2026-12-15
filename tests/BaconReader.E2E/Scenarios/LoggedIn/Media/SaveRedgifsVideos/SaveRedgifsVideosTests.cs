@@ -64,7 +64,7 @@ public sealed class SaveRedgifsVideosTests : BaseE2E
           And I tap the menu button of the post's bar
           And I tap "Save"
           And I tap "SAVE TO DEVICE" on "Where do you want to save?"
-          # "Improve post media loading" tells why RedGIFs gave no video.
+          # After BaconReader's own "Downloading has started", "Improve post media loading" tells why RedGIFs gave no video.
           Then BaconReader shows "This RedGIFs video was deleted"
           And Downloads/BaconReader holds only "efakea.mp4" and "efakeb.mp4"
         """)]
@@ -159,10 +159,10 @@ public sealed class SaveRedgifsVideosTests : BaseE2E
         await Phone.BaconReader.PostMenu.ClickAsync(new PostMenuEntry.Save());
         await Phone.BaconReader.WhereToSave.WaitUntilShownAsync();
         await Phone.BaconReader.WhereToSave.ClickSaveToDeviceAsync();
-        await Phone.Toast.WaitUntilShownAsync();
+        await Phone.Toast.WaitUntilShownAsync("This RedGIFs video was deleted");
 
         // Then
-        // "Improve post media loading" tells why RedGIFs gave no video.
+        // After BaconReader's own "Downloading has started", "Improve post media loading" tells why RedGIFs gave no video.
         var toast = await Phone.Toast.ReadAsync();
         var third = await Phone.Downloads.ReadAsync();
         Asserting.That(toast).Says("This RedGIFs video was deleted");
