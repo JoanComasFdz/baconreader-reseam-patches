@@ -107,6 +107,12 @@ val improvePostMediaLoading =
                 returnValue(PostMedia.redditVideoUrl(thisObject.field(redditVideoDash), result))
             }
 
+            // BaconReader downloads a DASH playlist before playing it, unlike an HLS one, and shows
+            // the post's web page when that fails: a Reddit video's goes to the player at once.
+            loadToCache.before {
+                whenTrue(PostMedia.playsDashPlaylist(thisObject, param(0))) { returnVoid() }
+            }
+
             // The URL the video player plays, for the details button.
             displayVideo.before { PostMedia.onPlayVideo(thisObject, param(1)) }
 
