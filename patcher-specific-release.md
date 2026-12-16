@@ -22,6 +22,15 @@ Users add the bundle to Reseam Manager with this link, then check the signing ke
 https://reseam.app/add/?url=https%3A%2F%2Fgithub.com%2FJoanComasFdz%2Fbaconreader-reseam-patches
 ```
 
+### Release notes
+
+`.github/scripts/release-notes.sh` writes them, for the release on GitHub and its entry in `patches.json`, which
+Reseam Manager shows: the `fix`, `feat`, `bump` and `perf` commits since the previous release, under the Morphe
+repo's headings and in its words. Each note starts with "BaconReader and BaconReader Premium:" in place of the
+commit's scope, as Morphe's do: Morphe Manager shows an app only the notes that name it. Commits scoped `e2e` or `site`
+are left out. A release with none of these says "No changes to the patches", and why when `reseam-update.yml` made it.
+The earlier releases keep their lists of every commit.
+
 ## Reseam updates
 
 While Reseam is on 0.x, Reseam Manager loads only bundles built with its own minor version, so a new Reseam breaks the published bundle until it's rebuilt. `.github/workflows/reseam-update.yml` checks for one every hour, at 17 minutes past, or on Actions → Reseam update → Run workflow. When there is a newer `app.reseam.workspace` plugin with its CLI, it:

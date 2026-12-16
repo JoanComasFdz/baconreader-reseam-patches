@@ -1089,8 +1089,8 @@ internal object CommentImages {
             )
 
             zoomView.onTap = Runnable { dialog.dismiss() }
-            zoomView.onLongPress = Runnable {
-                if (longPressDownload()) download(context, image.fullUrl)
+            if (longPressDownload()) {
+                zoomView.onLongPress = Runnable { download(context, image.fullUrl) }
             }
             dialog.setContentView(root)
             dialog.show()

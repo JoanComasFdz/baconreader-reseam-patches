@@ -66,12 +66,17 @@ jobs:
           .github/scripts/retry-download.sh ./gradlew bundle --no-daemon
           .github/scripts/retry-download.sh ./gradlew -p e2e-patches bundle --no-daemon
 
+      # The touches Appium can't play (tools/e2e/touch), a dex the scenarios run on the phone.
+      - name: Build the touch injector
+        run: tools/e2e/touch/build.sh
+
       - uses: actions/upload-artifact@v7
         with:
           name: bundles
           path: |
             build/reseam/baconreader-patches.reseam
             e2e-patches/build/reseam/baconreader-e2e.reseam
+            build/e2e/touch.jar
           if-no-files-found: error
           retention-days: 1
 
