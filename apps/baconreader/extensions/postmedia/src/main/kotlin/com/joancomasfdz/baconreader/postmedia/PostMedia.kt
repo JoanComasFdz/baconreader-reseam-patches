@@ -153,6 +153,54 @@ fun onImageUnreadable(handler: Any?, url: String?) {
     }
 }
 
+/**
+ * The URL the app plays a Reddit video by, at the end of RedditVideo.getUrl(): its DASH playlist,
+ * "&amp;" unescaped, else the app's own choice (its HLS playlist). Reddit now encodes new videos
+ * only as CMAF files with a DASH playlist: the HLS playlist their post still names answers 403.
+ */
+@Export
+fun redditVideoUrl(dashUrl: String?, appUrl: String?): String? =
+    if (dashUrl.isNullOrEmpty()) appUrl else unescape(dashUrl)
+
+/**
+ * Whether a Reddit video's DASH playlist goes to the video player at once, at the start of
+ * PostMediaHandler.loadToCache. BaconReader sends a video's HLS playlist to the player, but
+ * downloads a DASH one first, and shows the post's web page when that fails. Like the HLS one, the
+ * DASH playlist goes to the loader's listener as resolved, with the type BaconReader gives DASH:
+ * the player plays it, and a failure shows on the bar and in the details.
+ */
+@Export
+fun playsDashPlaylist(handler: Any?, url: String?): Boolean {
+    if (handler == null || url == null) return false
+    val link = overlays[handler]?.link ?: return false
+    if (!link.isRedditVideo || !isDashPlaylist(url)) return false
+    return try {
+        val listener =
+            handler.javaClass
+                .getDeclaredField("cacheListener")
+                .apply { isAccessible = true }
+                .get(handler) ?: return false
+        listener.javaClass
+            .getMethod(
+                "onResolved",
+                String::class.java,
+                String::class.java,
+                android.graphics.Bitmap::class.java,
+            )
+            .invoke(listener, url, DASH_CONTENT_TYPE, null)
+        true
+    } catch (exception: Exception) {
+        Log.i(TAG, "Could not play the DASH playlist $url", exception)
+        false
+    }
+}
+
+/** The content type BaconReader's image cache gives a DASH playlist. */
+private const val DASH_CONTENT_TYPE = "application/dash xml"
+
+private fun isDashPlaylist(url: String): Boolean =
+    url.replaceFirst(Regex("[?#].*$"), "").lowercase(Locale.ROOT).endsWith(".mpd")
+
 /** Remembers the URL the app's video player plays, for the details. */
 @Export
 fun onPlayVideo(handler: Any?, url: String?) {

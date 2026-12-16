@@ -101,6 +101,18 @@ val improvePostMediaLoading =
                 )
             }
 
+            // Reddit's newer videos have no HLS playlist, which the app plays first: their DASH
+            // one.
+            redditVideoUrl.after {
+                returnValue(PostMedia.redditVideoUrl(thisObject.field(redditVideoDash), result))
+            }
+
+            // BaconReader downloads a DASH playlist before playing it, unlike an HLS one, and shows
+            // the post's web page when that fails: a Reddit video's goes to the player at once.
+            loadToCache.before {
+                whenTrue(PostMedia.playsDashPlaylist(thisObject, param(0))) { returnVoid() }
+            }
+
             // The URL the video player plays, for the details button.
             displayVideo.before { PostMedia.onPlayVideo(thisObject, param(1)) }
 
@@ -178,6 +190,12 @@ private val handlerLink = handler.field("link")
 private val handlerFlipper = handler.field("viewFlipper")
 private val handlerVideo = handler.field("videoHandler")
 private val handlerResolvedUrl = handler.field("resolvedUrl")
+
+// The URL PostMediaHandler plays a Reddit video by: the first of its HLS, DASH, fallback and
+// scrubber URLs that is set.
+private val redditVideo = klass("com.onelouder.baconreader.reddit.RedditVideo")
+private val redditVideoUrl = redditVideo.method("getUrl") { returns(Type.String) }
+private val redditVideoDash = redditVideo.field("dashUrl")
 
 private val displayVideo =
     handler.method("displayVideo") { params("android.content.Context", Type.String) }
