@@ -123,7 +123,8 @@ public sealed partial class Reddit
 
     /// <summary>
     /// "Reddit has no HLS playlist for the video of "&lt;title&gt;"": its HLS files answer 403 Forbidden, as v.redd.it
-    /// answers for a video it encoded only as CMAF files with a DASH playlist, though its post still names one.
+    /// answers for one of Reddit's newer videos, encoded only as CMAF files with a DASH playlist, though its post still
+    /// names an HLS playlist.
     /// </summary>
     public void HasNoHlsPlaylistForTheVideoOf(string title)
     {
