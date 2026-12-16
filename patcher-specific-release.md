@@ -28,7 +28,10 @@ https://reseam.app/add/?url=https%3A%2F%2Fgithub.com%2FJoanComasFdz%2Fbaconreade
 Reseam Manager shows: the `fix`, `feat`, `bump` and `perf` commits since the previous release, under the Morphe
 repo's headings and in its words. Each note starts with "BaconReader and BaconReader Premium:" in place of the
 commit's scope, as Morphe's do: Morphe Manager shows an app only the notes that name it. Commits scoped `e2e` or `site`
-are left out. A release with none of these says "No changes to the patches", and why when `reseam-update.yml` made it.
+are left out, and so is a commit whose added files are all gone by the release (a patch added, then folded into another
+one). The notes start with Morphe's title, `## [0.1.37](<compare link>) (<date>)`: Reseam puts its "Add to Reseam
+Manager" link after their first line. A release with none of these commits says "No changes to the patches", and why
+when `reseam-update.yml` made it.
 The earlier releases keep their lists of every commit.
 
 ## Reseam updates
