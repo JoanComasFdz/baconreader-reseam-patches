@@ -272,6 +272,17 @@ public sealed partial class Reddit(RedditWorld world)
         Checked<RedditSavedPostsSnapshot>(new([.. world.Actions.Where(action => action.Name == "save").Select(action =>
             world.Posts.FirstOrDefault(post => post.FullName == action.Form.GetValueOrDefault("id"))?.Title ?? action.Form.GetValueOrDefault("id") ?? "")]));
 
+    /// <summary>The users Reddit got blocked by the test account (<c>api/block_user</c>, "Block User"), oldest first, by their names.</summary>
+    public RedditBlockedUsersSnapshot ReadBlockedUsers() =>
+        Checked<RedditBlockedUsersSnapshot>(new([.. world.Actions.Where(action => action.Name == "block_user").Select(action => action.Form.GetValueOrDefault("name") ?? "")]));
+
+    /// <summary>Waits until Reddit got u/<paramref name="user"/> blocked: the app blocks in the background.</summary>
+    public Task WaitUntilUserBlockedAsync(string user) =>
+        WaitUntilAsync(
+            () => ReadBlockedUsers().Users.Contains(user),
+            TimeSpan.FromSeconds(15),
+            $"Reddit didn't get u/{user} blocked within 15 s.");
+
     /// <summary>Waits until Reddit got the post "&lt;title&gt;" saved to the profile: the app saves it in the background.</summary>
     public Task WaitUntilPostSavedToTheProfileAsync(string title) =>
         WaitUntilAsync(
@@ -758,6 +769,9 @@ public sealed record RedditVote(string Post, int Direction);
 
 /// <summary>The votes Reddit got, oldest first.</summary>
 public sealed record RedditVotesSnapshot(ImmutableArray<RedditVote> Votes);
+
+/// <summary>The users Reddit got blocked by the test account, oldest first, by their names.</summary>
+public sealed record RedditBlockedUsersSnapshot(ImmutableArray<string> Users);
 
 /// <summary>The posts Reddit got saved to the test account's profile, oldest first, by their titles.</summary>
 public sealed record RedditSavedPostsSnapshot(ImmutableArray<string> Posts);
