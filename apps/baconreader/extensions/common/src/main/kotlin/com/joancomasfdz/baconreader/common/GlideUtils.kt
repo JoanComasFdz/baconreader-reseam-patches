@@ -7,6 +7,8 @@ package com.joancomasfdz.baconreader.common
 import android.app.Activity
 import android.content.ContextWrapper
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.widget.ImageView
@@ -48,6 +50,7 @@ object GlideUtils {
 
     // The last request of each view, so a retry does not replace what the view shows now.
     private val latest = WeakHashMap<View, Any>()
+    private val main = Handler(Looper.getMainLooper())
 
     /**
      * The request manager of the view's activity. Glide.with(View) would use the fragment showing
@@ -166,7 +169,7 @@ object GlideUtils {
 
     /**
      * Loads a request the app built into the view, trying again when it fails. [onFailed] runs when
-     * the last attempt fails.
+     * the last attempt fails, after Glide's callback returns, if the request is still current.
      */
     fun intoWithRetry(
         requestBuilder: RequestBuilder<*>?,
@@ -196,7 +199,17 @@ object GlideUtils {
                             override fun onFailed(retry: Boolean, error: Throwable?) {
                                 if (latest[imageView] !== request) return
                                 if (!retry || attempt >= MAX_ATTEMPTS) {
-                                    onFailed?.run()
+                                    if (onFailed != null) {
+                                        // Glide forbids clearing or starting loads in its listener.
+                                        main.post {
+                                            if (
+                                                latest[imageView] === request &&
+                                                    !isClosed(imageView)
+                                            ) {
+                                                onFailed.run()
+                                            }
+                                        }
+                                    }
                                     return
                                 }
                                 imageView.postDelayed(
