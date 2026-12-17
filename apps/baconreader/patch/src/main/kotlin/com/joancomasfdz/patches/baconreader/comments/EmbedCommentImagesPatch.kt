@@ -16,6 +16,7 @@ import app.reseam.patch.point
 import app.reseam.patch.redirectTo
 import app.reseam.patch.settings.gate
 import app.reseam.patch.settings.section
+import com.joancomasfdz.baconreader.common.bindings.BlockedComments
 import com.joancomasfdz.baconreader.embedcommentimages.bindings.EmbedCommentImages
 import com.joancomasfdz.baconreader.embedcommentimages.bindings.GalleryLongPress
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
@@ -87,7 +88,9 @@ val embedCommentImages =
             commentBodyText.after {
                 EmbedCommentImages.embedComment(
                     capture("textView"),
-                    param(0).field(messageBody),
+                    // "Keep replies to blocked users" shows a blocked user's comment as a
+                    // placeholder: nothing of it is embedded.
+                    BlockedComments.markdown(param(0), param(0).field(messageBody)),
                 )
             }
             // A comment's text is cut at its bare media links too; the copies with the text after
