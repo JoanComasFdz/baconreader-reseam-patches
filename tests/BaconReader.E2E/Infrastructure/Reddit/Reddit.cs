@@ -302,6 +302,13 @@ public sealed partial class Reddit(RedditWorld world)
     /// </summary>
     public void HasASecondAccount(string name) => world.AddAccount(name, SecondAccount.PasswordOf(name));
 
+    /// <summary>
+    /// "the test account has blocked u/&lt;user&gt;": Reddit marks that user's comments <c>author_is_blocked</c> for
+    /// it.
+    /// </summary>
+    public void TheTestAccountHasBlocked(string user) =>
+        world.Accounts.Single(account => account.Name == TestAccount.UserName).Blocked.Add(user);
+
     /// <summary>"the test account is subscribed to r/&lt;subreddit&gt;".</summary>
     public void TheTestAccountIsSubscribedTo(string subreddit) =>
         world.Subscribe(world.Accounts.Single(account => account.Name == TestAccount.UserName), subreddit);
