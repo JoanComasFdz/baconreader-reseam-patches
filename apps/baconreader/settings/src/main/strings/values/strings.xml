@@ -264,7 +264,7 @@
     <string name="patch_markdown_editor">Markdown editor</string>
     <string name="patch_markdown_editor_description">Makes the text box of comments, replies, edits, messages and text posts as big as possible, with a bar of Reddit\'s formats and a character counter, and shows the formatting while typing.</string>
     <string name="patch_fix_unread_messages">Fix unread messages</string>
-    <string name="patch_fix_unread_messages_description">Turns the orange inbox envelope back to normal when the last unread message is marked as read, and removes \"Mark unread\", which Reddit no longer supports.</string>
+    <string name="patch_fix_unread_messages_description">Turns the orange inbox envelope back to normal when the last unread message is marked as read, marks as read the unread messages the inbox doesn\'t show, and removes \"Mark unread\", which Reddit no longer supports.</string>
     <string name="patch_inbox_comment_reply_screen">Inbox comment reply screen</string>
     <string name="patch_inbox_comment_reply_screen_description">Opens the comment reply screen, with the replied comment or message, when replying from the inbox, instead of the plain \"Send message\" form.</string>
     <string name="patch_reddit_chat">Reddit chat</string>
