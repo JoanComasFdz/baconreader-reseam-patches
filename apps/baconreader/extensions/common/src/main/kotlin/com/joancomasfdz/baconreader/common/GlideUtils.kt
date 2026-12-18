@@ -37,7 +37,10 @@ object GlideUtils {
     interface LoadCallback {
         fun onReady()
 
-        /** [error] is why the last attempt failed, or null when Glide does not tell. */
+        /**
+         * [error] is why the last attempt failed, or null when Glide does not tell. Runs after
+         * Glide's callback returns, so it can load another image.
+         */
         fun onFailed(error: Throwable?)
     }
 
@@ -159,7 +162,9 @@ object GlideUtils {
                                 )
                                 return
                             }
-                            callback?.onFailed(error)
+                            // Glide forbids clearing or starting loads in its listener, and a
+                            // callback can load another image.
+                            if (callback != null) main.post { callback.onFailed(error) }
                         }
                     }
                 )
