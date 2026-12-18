@@ -35,13 +35,16 @@ private const val NOTIFICATION_ID = 1
 // The most messages Reddit sends in one page.
 private const val MAX_LIMIT = 100
 
-// True from the inbox's reload until its first page arrives.
-private var firstPagePending = false
+// True while the page the inbox just got is its first.
+private var firstPage = false
 
-/** Injected at the start of InboxAdapter.loadReplace: the next page is the inbox's first. */
+/**
+ * Injected before the inbox adds a page to its list, which it empties on each new load (opening it,
+ * a tab change, Refresh): an empty list gets the first page.
+ */
 @Export
-fun onInboxReload() {
-    firstPagePending = true
+fun onInboxPage(items: List<*>?) {
+    firstPage = items.isNullOrEmpty()
 }
 
 /**
@@ -51,8 +54,8 @@ fun onInboxReload() {
  */
 @Export
 fun receiveInbox(page: List<*>?, open: Boolean) {
-    if (!firstPagePending) return
-    firstPagePending = false
+    if (!firstPage) return
+    firstPage = false
     @Suppress("UNCHECKED_CAST") val messages = (page ?: emptyList<Any>()) as List<Message>
     try {
         MessageManager.receiveInbox(messages, open)

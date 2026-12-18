@@ -40,7 +40,9 @@ val fixUnreadMessages =
             // The envelope followed every page of the inbox, so a page with no unread message
             // turned it back to normal, and an unread message past the first page kept it orange
             // with nothing to mark as read.
-            inboxReload.before { UnreadMessages.onInboxReload() }
+            inboxPage.before {
+                UnreadMessages.onInboxPage(thisObject.field(inboxPageAdapter).field(adapterItems))
+            }
             receiveInbox.redirectTo(UnreadMessages.receiveInbox)
         }
     }
@@ -62,16 +64,29 @@ private val markUnreadItem =
         then { invokeVirtual { name("add") } }
     }
 
-private val inboxAdapter = klass("com.onelouder.baconreader.adapters.InboxAdapter")
+private const val INBOX_PAGE = "com.onelouder.baconreader.adapters.InboxAdapter\$1"
 
-// Reloads the inbox's tab from its first page: on opening it, on a tab change and on Refresh.
-private val inboxReload = inboxAdapter.method("loadReplace")
+// A page of the inbox arrives: items.addAll(page), into the list the inbox empties on each new load
+// (opening it, a tab change, Refresh).
+private val inboxPage =
+    klass(INBOX_PAGE)
+        .method("onComplete") { params("com.onelouder.baconreader.reddit.Listing") }
+        .point("inboxPage") {
+            invokeInterface {
+                owner("java.util.List")
+                name("addAll")
+            }
+        }
+
+private val inboxPageAdapter = klass(INBOX_PAGE).field("this\$0")
+
+private val adapterItems = klass("com.onelouder.baconreader.adapters.StateAdapter").field("items")
 
 // A page of the inbox's "All" tab sets the envelope: MessageManager.receiveInbox(page, true).
 private val receiveInbox =
-    klass("com.onelouder.baconreader.adapters.InboxAdapter\$1")
+    klass(INBOX_PAGE)
         .method("onComplete") { params("com.onelouder.baconreader.reddit.Listing") }
-        .point {
+        .point("receiveInbox") {
             invokeStatic {
                 owner("com.onelouder.baconreader.data.MessageManager")
                 name("receiveInbox")
