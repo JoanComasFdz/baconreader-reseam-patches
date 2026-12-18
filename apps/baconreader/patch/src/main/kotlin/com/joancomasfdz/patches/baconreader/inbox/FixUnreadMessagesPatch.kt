@@ -4,12 +4,14 @@
 
 package com.joancomasfdz.patches.baconreader.inbox
 
+import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
+import app.reseam.patch.redirectTo
 import app.reseam.patch.replace
 import app.reseam.patch.skipWhen
 import com.joancomasfdz.baconreader.settings.BaconReaderStrings
@@ -34,6 +36,12 @@ val fixUnreadMessages =
                 returnVoid()
             }
             markUnreadItem.skipWhen { bool(true) }
+
+            // The envelope followed every page of the inbox, so a page with no unread message
+            // turned it back to normal, and an unread message past the first page kept it orange
+            // with nothing to mark as read.
+            inboxReload.before { UnreadMessages.onInboxReload() }
+            receiveInbox.redirectTo(UnreadMessages.receiveInbox)
         }
     }
 
@@ -53,3 +61,19 @@ private val markUnreadItem =
         then { invokeDirect { owner("$INBOX_HELPER\$InboxMenuItem") } }
         then { invokeVirtual { name("add") } }
     }
+
+private val inboxAdapter = klass("com.onelouder.baconreader.adapters.InboxAdapter")
+
+// Reloads the inbox's tab from its first page: on opening it, on a tab change and on Refresh.
+private val inboxReload = inboxAdapter.method("loadReplace")
+
+// A page of the inbox's "All" tab sets the envelope: MessageManager.receiveInbox(page, true).
+private val receiveInbox =
+    klass("com.onelouder.baconreader.adapters.InboxAdapter\$1")
+        .method("onComplete") { params("com.onelouder.baconreader.reddit.Listing") }
+        .point {
+            invokeStatic {
+                owner("com.onelouder.baconreader.data.MessageManager")
+                name("receiveInbox")
+            }
+        }
