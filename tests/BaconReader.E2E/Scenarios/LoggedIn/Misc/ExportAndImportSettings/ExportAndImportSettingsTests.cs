@@ -80,7 +80,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
           And I tap "Patches"
           And I tap "Import settings"
           And I tap "baconreader-settings-<today's date>.yaml"
-          Then "Import settings?" says "baconreader-settings-<today's date>.yaml has 32 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts."
+          Then "Import settings?" says "baconreader-settings-<today's date>.yaml has 33 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts."
           When I tap "Cancel"
           And I tap "Comments"
           Then the setting "Show user avatars" is off
@@ -225,7 +225,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
         var import = await Phone.BaconReader.ImportSettings.ReadAsync();
         Asserting.That(import).Says(
             "Import settings?",
-            $"{settingsFile} has 32 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts.");
+            $"{settingsFile} has 33 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts.");
 
         // When
         await Phone.BaconReader.ImportSettings.ClickCancelAsync();
