@@ -215,6 +215,13 @@
     <string name="account_color_orange">Orange</string>
     <string name="account_color_brown">Brown</string>
     <string name="account_color_description">Color of <xliff:g id="user">%1$s</xliff:g></string>
+    <!-- Christmas theme -->
+    <string name="section_christmas_theme">Christmas theme</string>
+    <string name="christmas_theme">Christmas theme</string>
+    <string name="christmas_theme_summary">Shows a Santa hat and snow on the toolbars, and Santa\'s sleigh crossing the bottom of the screen every two minutes</string>
+    <string name="christmas_theme_off">Off</string>
+    <string name="christmas_theme_season">December 1 to January 6</string>
+    <string name="christmas_theme_all_year">All year</string>
     <!-- Select text -->
     <string name="select_text">Select text</string>
     <string name="select_text_close">Close</string>
@@ -237,6 +244,8 @@
     <!-- The patches' names and descriptions, as the patcher lists them (Reseam 0.40 reads them from here). -->
     <string name="patch_account_colors">Account colors</string>
     <string name="patch_account_colors_description">Lets you pick a color for each account in the menu, and shows the color of the account in use as a line under the toolbars.</string>
+    <string name="patch_christmas_theme">Christmas theme</string>
+    <string name="patch_christmas_theme_description">Puts a Santa hat and snow on the toolbars from December 1 to January 6, and Santa\'s sleigh crosses the bottom of the screen every two minutes.</string>
     <string name="patch_remove_log_out">Remove Log out</string>
     <string name="patch_remove_log_out_description">Removes \"Log out\", which logs out of every account at once, from the menu\'s accounts.</string>
     <string name="patch_spoof_client">Spoof client</string>

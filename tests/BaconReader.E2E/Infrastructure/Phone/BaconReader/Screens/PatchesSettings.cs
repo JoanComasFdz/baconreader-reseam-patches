@@ -25,6 +25,10 @@ public sealed class PatchesSettings(AndroidDriver driver)
     /// <summary>Taps <paramref name="page"/>, which opens it.</summary>
     public Task ClickAsync(SettingsPage page) => OnScreen.PressAsync(driver, Titled(page.ToShownText()));
 
+    /// <summary>Scrolls the screen until <paramref name="page"/>'s title shows: the pages are above the screen's own sections.</summary>
+    public Task ScrollToAsync(SettingsPage page) =>
+        OnScreen.ScrollToAsync(driver, Locate.UpDownList(), Titled(page.ToShownText()), $"The page \"{page.ToShownText()}\"");
+
     /// <summary>Waits until <paramref name="page"/> is open: its settings show, the screen's list of pages doesn't.</summary>
     public Task WaitUntilPageShownAsync(SettingsPage page) =>
         Waiting.UntilAsync(

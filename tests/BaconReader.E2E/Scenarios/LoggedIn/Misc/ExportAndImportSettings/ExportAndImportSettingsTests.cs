@@ -33,6 +33,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
           When I open the left menu
           And I tap "Settings"
           And I tap "Patches"
+          And I scroll to "Import settings"
           Then the "Backup" section offers "Export settings" and "Import settings"
           # One setting of BaconReader, one of the patches and one account's color: one of each part of the file.
           When I go back to the posts
@@ -53,6 +54,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
           And I tap "Green"
           And I tap "Settings"
           And I tap "Patches"
+          And I scroll to "Export settings"
           And I tap "Export settings"
           Then Android's file picker shows "baconreader-settings-<today's date>.yaml" in "Downloads"
           When I tap "SAVE"
@@ -78,13 +80,16 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
           And I tap "NO COLOR"
           And I tap "Settings"
           And I tap "Patches"
+          And I scroll to "Import settings"
           And I tap "Import settings"
           And I tap "baconreader-settings-<today's date>.yaml"
-          Then "Import settings?" says "baconreader-settings-<today's date>.yaml has 32 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts."
+          Then "Import settings?" says "baconreader-settings-<today's date>.yaml has 36 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts."
           When I tap "Cancel"
+          And I scroll to "Comments"
           And I tap "Comments"
           Then the setting "Show user avatars" is off
           When I go back
+          And I scroll to "Import settings"
           And I tap "Import settings"
           And I tap "baconreader-settings-<today's date>.yaml"
           And I tap "Import and restart"
@@ -106,10 +111,12 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
           Then the circle "Color of e2e_user" is filled
           When I tap "Settings"
           And I tap "Patches"
+          And I scroll to "Import settings"
           And I tap "Import settings"
           And I tap "notes.yaml"
           Then "Could not import the settings" says "This file has no BaconReader settings. Pick a file made by "Export settings"."
           When I tap "Close"
+          And I scroll to "Comments"
           And I tap "Comments"
           Then the setting "Show user avatars" is on
         """)]
@@ -129,6 +136,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
         await Phone.BaconReader.Settings.WaitUntilShownAsync(new SettingsSection.Patches());
         await Phone.BaconReader.Settings.ClickAsync(new SettingsSection.Patches());
         await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync();
+        await Phone.BaconReader.PatchesSettings.ScrollToAsync(new PatchesAction.ImportSettings());
 
         // Then
         var backup = await Phone.BaconReader.PatchesSettings.ReadActionsAsync(new PatchesSection.Backup());
@@ -166,6 +174,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
         await Phone.BaconReader.Settings.WaitUntilShownAsync(new SettingsSection.Patches());
         await Phone.BaconReader.Settings.ClickAsync(new SettingsSection.Patches());
         await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync();
+        await Phone.BaconReader.PatchesSettings.ScrollToAsync(new PatchesAction.ExportSettings());
         await Phone.BaconReader.PatchesSettings.ClickAsync(new PatchesAction.ExportSettings());
         await Phone.FilePicker.WaitUntilSaveShownAsync();
 
@@ -216,6 +225,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
         await Phone.BaconReader.Settings.WaitUntilShownAsync(new SettingsSection.Patches());
         await Phone.BaconReader.Settings.ClickAsync(new SettingsSection.Patches());
         await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync();
+        await Phone.BaconReader.PatchesSettings.ScrollToAsync(new PatchesAction.ImportSettings());
         await Phone.BaconReader.PatchesSettings.ClickAsync(new PatchesAction.ImportSettings());
         await Phone.FilePicker.WaitUntilFileShownAsync(settingsFile);
         await Phone.FilePicker.ClickFileAsync(settingsFile);
@@ -225,11 +235,12 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
         var import = await Phone.BaconReader.ImportSettings.ReadAsync();
         Asserting.That(import).Says(
             "Import settings?",
-            $"{settingsFile} has 32 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts.");
+            $"{settingsFile} has 36 settings. They replace BaconReader's settings, the patches' settings and the accounts' colors: a setting the file doesn't list goes back to its default. BaconReader then restarts.");
 
         // When
         await Phone.BaconReader.ImportSettings.ClickCancelAsync();
         await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync(new PatchesAction.ImportSettings());
+        await Phone.BaconReader.PatchesSettings.ScrollToAsync(new SettingsPage.Comments());
         await Phone.BaconReader.PatchesSettings.ClickAsync(new SettingsPage.Comments());
         await Phone.BaconReader.PatchesSettings.WaitUntilPageShownAsync(new SettingsPage.Comments());
 
@@ -239,7 +250,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
 
         // When
         await Phone.BaconReader.PatchesSettings.ClickBackAsync();
-        await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync(new PatchesAction.ImportSettings());
+        await Phone.BaconReader.PatchesSettings.ScrollToAsync(new PatchesAction.ImportSettings());
         await Phone.BaconReader.PatchesSettings.ClickAsync(new PatchesAction.ImportSettings());
         await Phone.FilePicker.WaitUntilFileShownAsync(settingsFile);
         await Phone.FilePicker.ClickFileAsync(settingsFile);
@@ -296,6 +307,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
         await Phone.BaconReader.Settings.WaitUntilShownAsync(new SettingsSection.Patches());
         await Phone.BaconReader.Settings.ClickAsync(new SettingsSection.Patches());
         await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync();
+        await Phone.BaconReader.PatchesSettings.ScrollToAsync(new PatchesAction.ImportSettings());
         await Phone.BaconReader.PatchesSettings.ClickAsync(new PatchesAction.ImportSettings());
         await Phone.FilePicker.WaitUntilFileShownAsync(Notes);
         await Phone.FilePicker.ClickFileAsync(Notes);
@@ -308,6 +320,7 @@ public sealed class ExportAndImportSettingsTests : BaseE2E
         // When
         await Phone.BaconReader.ImportSettings.ClickCloseAsync();
         await Phone.BaconReader.PatchesSettings.WaitUntilShownAsync(new PatchesAction.ImportSettings());
+        await Phone.BaconReader.PatchesSettings.ScrollToAsync(new SettingsPage.Comments());
         await Phone.BaconReader.PatchesSettings.ClickAsync(new SettingsPage.Comments());
         await Phone.BaconReader.PatchesSettings.WaitUntilPageShownAsync(new SettingsPage.Comments());
 

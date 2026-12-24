@@ -139,6 +139,14 @@ In the Account colors section, on the screen itself rather than on a page:
 
 The accounts' colors aren't settings: they're kept in the app's `baconreader_patches` preferences, as `account_colors.color.<user name in lower case>`.
 
+### Christmas theme settings
+
+In the Christmas theme section, on the screen itself rather than on a page:
+
+| Setting | Key | Default |
+|---|---|---|
+| Christmas theme: Off, December 1 to January 6 or All year | `christmas_theme.christmas_theme` | December 1 to January 6 (`1`) |
+
 ### Export and import settings
 
 In the Backup section, on the screen itself rather than on a page, two rows that run code, not settings: Export settings (`settings_backup.export_settings`) and Import settings (`settings_backup.import_settings`).
