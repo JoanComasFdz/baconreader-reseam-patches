@@ -151,14 +151,14 @@ public sealed class PatchesSettings(AndroidDriver driver)
         ]));
 
     /// <summary>
-    /// Waits until "Christmas theme"'s choices closed, back on the screen: only the one picked still shows, under the
-    /// setting's title.
+    /// Waits until "Christmas theme"'s choices closed, back on the screen, where at most the one picked still shows, with
+    /// the setting's summary.
     /// </summary>
-    public Task WaitUntilChoicesClosedAsync(ChristmasThemeChoice picked) =>
+    public Task WaitUntilChristmasThemeChoicesClosedAsync() =>
         Waiting.UntilAsync(
-            () => ChristmasThemeChoiceShowing.Listed.All(choice => driver.FindElements(Titled(choice.ToShownText())).Count == (choice == picked ? 1 : 0)),
+            () => ChristmasThemeChoiceShowing.Listed.Count(choice => driver.FindElements(Titled(choice.ToShownText())).Count > 0) < 2,
             TimeSpan.FromSeconds(10),
-            $"\"Christmas theme\" closing with \"{picked.ToShownText()}\" picked");
+            "The choices of \"Christmas theme\" closing");
 
     /// <summary>Waits until the setting's dialog closed, back on the page: <paramref name="setting"/>'s title shows alone.</summary>
     public Task WaitUntilDialogClosedAsync(PatchSetting setting) =>

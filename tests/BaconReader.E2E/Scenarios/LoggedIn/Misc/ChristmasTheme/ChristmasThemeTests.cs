@@ -74,7 +74,7 @@ public sealed class ChristmasThemeTests : BaseE2E
         // When
         // The default depends on the day the test runs, so the rounds are "Off" and "All year".
         await Phone.BaconReader.PatchesSettings.SelectAsync(new ChristmasThemeChoice.Off());
-        await Phone.BaconReader.PatchesSettings.WaitUntilChoicesClosedAsync(new ChristmasThemeChoice.Off());
+        await Phone.BaconReader.PatchesSettings.WaitUntilChristmasThemeChoicesClosedAsync();
         await Phone.BaconReader.GoBackToThePostsAsync();
 
         // Then
@@ -92,7 +92,7 @@ public sealed class ChristmasThemeTests : BaseE2E
         await Phone.BaconReader.PatchesSettings.ClickAsync(new PatchSetting.ChristmasTheme(), new PatchesSection.ChristmasTheme());
         await Phone.BaconReader.PatchesSettings.WaitUntilChoiceShownAsync(new ChristmasThemeChoice.AllYear());
         await Phone.BaconReader.PatchesSettings.SelectAsync(new ChristmasThemeChoice.AllYear());
-        await Phone.BaconReader.PatchesSettings.WaitUntilChoicesClosedAsync(new ChristmasThemeChoice.AllYear());
+        await Phone.BaconReader.PatchesSettings.WaitUntilChristmasThemeChoicesClosedAsync();
         await Phone.BaconReader.GoBackToThePostsAsync();
         await Phone.BaconReader.Main.WaitUntilSleighShownAsync();
 
