@@ -113,6 +113,9 @@
     <string name="flair_filter_apply">Apply</string>
     <string name="flair_filter_clear">Clear</string>
     <string name="flair_filter_empty">No flairs found yet. Scroll the subreddit to load posts with flairs, then try again.</string>
+    <!-- Show request errors -->
+    <string name="request_error_logged_out">You\'re not logged in. Reddit shows its subreddits in apps only to users who are logged in.\n\nTo log in, open the left menu and tap \"Add account\".</string>
+    <string name="request_error_nsfw">This subreddit is NSFW. Reddit shows NSFW subreddits in apps only to users who moderate one.\n\nTo see it, create an NSFW subreddit of your own on reddit.com, with this account. It can be private and empty.</string>
     <!-- Show user avatars -->
     <string name="section_user_avatars">User avatars</string>
     <string name="user_avatars">Show user avatars</string>
