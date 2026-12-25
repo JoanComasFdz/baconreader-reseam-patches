@@ -3,4 +3,6 @@
 
 package com.onelouder.baconreader.reddit;
 
-public class Link {}
+public class Link extends ThingData {
+    public String subreddit;
+}

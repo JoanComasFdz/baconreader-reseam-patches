@@ -11,7 +11,8 @@ A failed Reddit request shows its real error, and a subreddit Reddit hides from 
 - Logged out, feeds, subreddits and sidebars say "You're not logged in. Reddit shows its subreddits in apps only to
   users who are logged in.", and how to log in.
 - An NSFW subreddit Reddit doesn't show you says "This subreddit is NSFW. Reddit shows NSFW subreddits in apps only to
-  users who moderate one.", and that you can create one of your own to see it.
+  users who moderate one.", and that you can create one of your own to see it, instead of showing only Reddit's post
+  "Go to Reddit to view mature content".
 - "This subreddit is private" stays for the subreddits Reddit refuses to show while you're logged in.
 - When the connection drops, the error is "The target server failed to respond".
 - BaconReader's Reddit requests have no timeout: a slow answer keeps the feed loading.
