@@ -116,6 +116,11 @@ internal static partial class Listings
                 return refused;
             }
 
+            if (subreddit is not null && world.FindSubreddit(subreddit) is { IsNsfw: true })
+            {
+                return Answers.Json(ListingData.Listing([things.Link(world.MatureContentPlaceholder, viewer)], null, null));
+            }
+
             var posts = PostsOf(world, subreddit, viewer);
             if (posts is null)
             {

@@ -240,6 +240,17 @@ public sealed class RedditWorld
     }
 
     /// <summary>
+    /// The one post Reddit sends to apps as an NSFW subreddit's feed, for users who moderate no NSFW subreddit: its own,
+    /// locked, on the profile of u/redditmaturecontent. No other feed has it.
+    /// </summary>
+    internal Post MatureContentPlaceholder { get; } =
+        new("14r8mature", new Subreddit("mature", "u_redditmaturecontent", DateTimeOffset.UtcNow.AddYears(-3)), "Go to Reddit to view mature content", "redditmaturecontent", DateTimeOffset.UtcNow.AddYears(-3), 0)
+        {
+            Score = 1850,
+            IsLocked = true,
+        };
+
+    /// <summary>
     /// Adds a post titled <paramref name="title"/> to <paramref name="subreddit"/> (made if new), by "e2e_poster", posted
     /// now: a text post with no text, unless <paramref name="build"/> says otherwise.
     /// </summary>

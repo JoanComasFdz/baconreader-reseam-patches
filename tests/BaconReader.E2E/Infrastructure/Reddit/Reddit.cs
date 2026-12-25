@@ -238,8 +238,8 @@ public sealed partial class Reddit(RedditWorld world)
         world.AddTrouble(new RequestTrouble(RedditWorld.CommentsOf(PostTitled(title)), TimeSpan.FromSeconds(seconds)));
 
     /// <summary>
-    /// "r/&lt;subreddit&gt; is NSFW, and Reddit hides its posts from the test account": the subreddit's feed comes empty,
-    /// as Reddit sends it to apps for users who moderate no NSFW subreddit.
+    /// "r/&lt;subreddit&gt; is NSFW, and Reddit sends only its post "Go to Reddit to view mature content"": as it does to
+    /// apps for users who moderate no NSFW subreddit.
     /// </summary>
     public void TheSubredditIsNsfw(string subreddit) => world.Subreddit(subreddit).IsNsfw = true;
 
