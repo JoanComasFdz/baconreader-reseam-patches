@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 JoanComasFdz -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- scenarios: ShowRequestErrorsTests -->
+<!-- scenarios: ShowRequestErrorsTests, ShowRequestErrorsLoggedOutTests -->
 
 # Show request errors
 

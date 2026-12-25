@@ -3,6 +3,7 @@
 
 using System.Collections.Immutable;
 using System.Drawing;
+using System.Text.RegularExpressions;
 using BaconReader.E2E.Infrastructure.Vocabulary;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Appium.Android;
@@ -17,7 +18,7 @@ namespace BaconReader.E2E.Infrastructure.Phone.BaconReader.Screens;
 /// their actions ("Upvote", "More options"…). With "Text post icon", a text post's button that opens its text under
 /// the post is described "Show post text", or "Hide post text" while the text is open.
 /// </summary>
-public sealed class PostList(AndroidDriver driver)
+public sealed partial class PostList(AndroidDriver driver)
 {
     private const string ListId = "rv_links";
     private static readonly OpenQA.Selenium.By List = Locate.AppId(ListId);
@@ -25,6 +26,7 @@ public sealed class PostList(AndroidDriver driver)
     private static readonly OpenQA.Selenium.By Title = Locate.AppId(TitleId);
     private const string Message = "errorText";
     private static readonly OpenQA.Selenium.By NoData = Locate.AppIdWithText("text", "No data");
+    private const string NoDataReason = "reason";
     private const string Card = "card";
     private const string LinkIcon = "Open link";
     private const string Row = "post";
@@ -74,6 +76,16 @@ public sealed class PostList(AndroidDriver driver)
             "BaconReader's message instead of the feed's posts");
 
     /// <summary>
+    /// Waits until the list shows "No data" with a reason under it: "Show request errors" adds it a moment later, once
+    /// Reddit said what the subreddit is.
+    /// </summary>
+    public Task WaitUntilNoDataExplainedAsync() =>
+        Waiting.UntilAsync(
+            () => ShownNoDataReason(Screen()) is not null,
+            TimeSpan.FromSeconds(10),
+            "\"No data\" and why, instead of the feed's posts");
+
+    /// <summary>
     /// Taps the post titled <paramref name="title"/>, which opens it with its comments, scrolling to it first: the list
     /// may have moved since it was last seen (the Front Page jumps back to its top right after the login).
     /// </summary>
@@ -93,7 +105,7 @@ public sealed class PostList(AndroidDriver driver)
             var screen = Screen();
             messageBefore = ShownMessage(screen);
             var posts = ShownPosts(screen);
-            return new PostListSnapshot([.. posts.Select(post => post.Title)], messageBefore) { Posts = [.. posts] };
+            return new PostListSnapshot([.. posts.Select(post => post.Title)], messageBefore) { Posts = [.. posts], NoDataReason = ShownNoDataReason(screen) };
         });
 
     /// <summary>Waits until the list shows its posts as rows, the list view, instead of cards.</summary>
@@ -273,7 +285,21 @@ public sealed class PostList(AndroidDriver driver)
 
     // The message the list shows instead of posts, or null.
     private static string? ShownMessage(ScreenSnapshot screen) =>
-        screen.WithAppId(Message).FirstOrDefault(message => message.Displayed)?.Text.Trim();
+        screen.WithAppId(Message).FirstOrDefault(message => message.Displayed) is { } message ? OnOneLine(message.Text) : null;
+
+    // What the list shows under "No data", or null.
+    private static string? ShownNoDataReason(ScreenSnapshot screen) =>
+        screen.WithAppId("text").Any(text => text.Displayed && text.Text == "No data")
+        && screen.WithAppId(NoDataReason).FirstOrDefault(reason => reason.Displayed) is { } reason
+        && OnOneLine(reason.Text) is { Length: > 0 } shown
+            ? shown
+            : null;
+
+    // A message of several paragraphs as a Gherkin quotes it, on one line.
+    private static string OnOneLine(string text) => LineBreaks().Replace(text.Trim(), " ");
+
+    [GeneratedRegex(@"\s*\n\s*")]
+    private static partial Regex LineBreaks();
 
     // Each post's card or row on the screen, top to bottom, with its title and its flair.
     private static List<ShownPost> ShownPosts(ScreenSnapshot screen) => [.. Posts(screen).Select(post => post.Shown)];
@@ -318,6 +344,9 @@ public sealed record PostListSnapshot(ImmutableArray<string> Titles, string? Mes
 {
     /// <summary>The posts on the screen, top to bottom, each with its flair.</summary>
     public ImmutableArray<ShownPost> Posts { get; init; } = [];
+
+    /// <summary>What the list shows under "No data" (null without "No data", or with nothing under it).</summary>
+    public string? NoDataReason { get; init; }
 }
 
 /// <summary>A post of the list as it shows: its title, and its flair before it (null without one).</summary>

@@ -348,6 +348,8 @@ with the VS Code extension's scenarios ([tests/BaconReader.VsCodeExtension.E2E](
 - **`Scenarios/Startup/`: patches that change how the app starts,** before the main screen: "Spoof client" (the login),
   "Disable final release announcement", "Prompt to open Reddit links" and "Disable feedback popup". Each scenario is
   patched with only the patches its Given names, since it tests exactly those dialogs and steps.
+  What a logged-out user sees is here too ("Show request errors", `ShowRequestErrorsLoggedOutTests`): a LoggedIn
+  scenario's app always starts logged in.
 - **`Scenarios/LoggedIn/`: everything else.** Every scenario is patched with every patch, one APK for all of them, and
   its Given logs in and opens the app: `And BaconReader is patched with every patch`, `And the test account is logged
   in`, `And BaconReader is open`.
