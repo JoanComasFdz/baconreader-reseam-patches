@@ -145,6 +145,8 @@
     <string name="wiki_find_previous">Previous match</string>
     <string name="wiki_find_next">Next match</string>
     <string name="wiki_find_close">Close search</string>
+    <!-- Open subreddit from sidebar -->
+    <string name="open_subreddit">Open subreddit</string>
     <!-- Load more comments -->
     <string name="section_clearer_quotes">Quotes</string>
     <string name="quote_line_color">Quote line color</string>
@@ -323,6 +325,8 @@
     <string name="patch_disable_unavailable_sidebar_description">Disables \"View Sidebar\" on Front Page, All, Popular, Friends and multireddits, which have no sidebar.</string>
     <string name="patch_subreddit_wikis">Subreddit wikis</string>
     <string name="patch_subreddit_wikis_description">Adds Wiki to a subreddit\'s sidebar and \"View Wiki\" to the post list\'s menu, which open the subreddit\'s wiki in BaconReader\'s browser. Links in a wiki open as they do in a comment, and \"Find in page\" finds a text in the wiki.</string>
+    <string name="patch_open_subreddit_from_sidebar">Open subreddit from sidebar</string>
+    <string name="patch_open_subreddit_from_sidebar_description">Adds an \"Open subreddit\" button to a subreddit\'s sidebar, which a search for a subreddit shows too, to open its posts in BaconReader.</string>
     <string name="patch_fix_lost_post_votes">Fix lost post votes</string>
     <string name="patch_fix_lost_post_votes_description">Keeps votes on a post in the post list when they\'re made while its comments load.</string>
     <string name="patch_fix_slide_show">Fix slide show</string>

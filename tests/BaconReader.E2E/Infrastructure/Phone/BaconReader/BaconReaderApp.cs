@@ -78,7 +78,10 @@ public sealed class BaconReaderApp(
     /// <summary>BaconReader's own browser (BrowserActivity), which links to a wiki open, and "Subreddit wikis"' "View Wiki" and "WIKI".</summary>
     public Browser Browser { get; } = new(driver);
 
-    /// <summary>A subreddit's sidebar (SidebarActivity), which "View Sidebar" opens.</summary>
+    /// <summary>The search (SearchActivity), which "Search" in the main screen's toolbar opens.</summary>
+    public Search Search { get; } = new(driver);
+
+    /// <summary>A subreddit's sidebar (SidebarActivity), which "View Sidebar" and a search for a subreddit open.</summary>
     public Sidebar Sidebar { get; } = new(driver);
 
     /// <summary>The Imgur album viewer (ImgurGalleryViewer), which an Imgur album post's link opens.</summary>

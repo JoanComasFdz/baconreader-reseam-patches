@@ -16,6 +16,7 @@ public sealed class Toolbar(AndroidDriver driver)
     private static readonly OpenQA.Selenium.By Title = Locate.AppId("toolbarTitle");
     private static readonly OpenQA.Selenium.By MoreOptionsButton = Locate.Description("More options");
     private static readonly OpenQA.Selenium.By RefreshButton = Locate.Description("Refresh");
+    private static readonly OpenQA.Selenium.By SearchButton = Locate.Description("Search");
     private static readonly OpenQA.Selenium.By Posts = Locate.AppId("rv_links");
 
     /// <summary>The list of feeds the feed's name opens.</summary>
@@ -55,6 +56,13 @@ public sealed class Toolbar(AndroidDriver driver)
     {
         await BringBackAsync(driver, RefreshButton, "\"Refresh\"");
         await OnScreen.PressAsync(driver, RefreshButton);
+    }
+
+    /// <summary>Taps "Search", which opens the search.</summary>
+    public async Task ClickSearchAsync()
+    {
+        await BringBackAsync(driver, SearchButton, "\"Search\"");
+        await OnScreen.PressAsync(driver, SearchButton);
     }
 
     /// <summary>
