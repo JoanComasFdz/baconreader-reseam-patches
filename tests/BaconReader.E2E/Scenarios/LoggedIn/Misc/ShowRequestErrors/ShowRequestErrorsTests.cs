@@ -26,7 +26,7 @@ public sealed class ShowRequestErrorsTests : BaseE2E
           And Reddit has a post "Behind a dropped connection" in r/dropped
           And Reddit drops the connection when asked for the posts of r/dropped
           And Reddit has a post "Behind the NSFW mark" in r/grown
-          And r/grown is NSFW, and Reddit hides its posts from the test account
+          And r/grown is NSFW, and Reddit sends only its post "Go to Reddit to view mature content"
           And Reddit has a post "Behind a private subreddit" in r/locked
           And Reddit answers the posts of r/locked with "403 Forbidden"
           And BaconReader is patched with every patch

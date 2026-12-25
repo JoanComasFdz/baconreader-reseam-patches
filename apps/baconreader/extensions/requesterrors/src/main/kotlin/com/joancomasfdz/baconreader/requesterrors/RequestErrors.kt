@@ -30,8 +30,19 @@ private const val TAG = "RequestErrors"
 /** What BaconReader shows for every feed Reddit refuses with a 403. */
 private const val PRIVATE = "This subreddit is private"
 
+/**
+ * Where Reddit's placeholder is posted, "Go to Reddit to view mature content": the only post it
+ * sends of an NSFW subreddit it hides.
+ */
+private const val PLACEHOLDER_SUBREDDIT = "u_redditmaturecontent"
+
 /** The feeds whose last page from Reddit had no posts, before BaconReader's own filters. */
-private val emptyFeeds: MutableSet<LinksetKey> =
+private val emptyFeeds = feedSet()
+
+/** The feeds for which Reddit sent only its placeholder. */
+private val hiddenFeeds = feedSet()
+
+private fun feedSet(): MutableSet<LinksetKey> =
     Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
 /**
@@ -59,26 +70,50 @@ fun onSidebarRefused(sidebar: Any?, error: String?) {
     }
 }
 
-/** Remembers whether Reddit sent any posts: BaconReader's filters can empty a feed too. */
+/**
+ * Remembers whether Reddit sent any posts: BaconReader's filters can empty a feed too. Takes out
+ * its placeholder for a hidden NSFW subreddit, whose feed then shows "No data" and why.
+ */
 @Export
 fun onListingLoaded(key: LinksetKey?, listing: Listing?) {
     if (key == null || listing == null) return
     // An equal key from before would keep the entry only as long as that key lives.
     emptyFeeds.remove(key)
-    if (listing.getChildren(Link::class.java).isNullOrEmpty()) emptyFeeds.add(key)
+    hiddenFeeds.remove(key)
+    val links = listing.getChildren(Link::class.java)
+    if (links.isNullOrEmpty()) {
+        emptyFeeds.add(key)
+    } else if (isPlaceholder(key, links)) {
+        val data = listing.data as Listing.ListingData
+        data.children = ArrayList()
+        data.after = null
+        hiddenFeeds.add(key)
+    }
+}
+
+private fun isPlaceholder(key: LinksetKey, links: List<Link>): Boolean {
+    val feed = key.redditId?.takeIf { it.isPureSubreddit }?.name ?: return false
+    return !feed.equals(PLACEHOLDER_SUBREDDIT, ignoreCase = true) &&
+        links.all { it.subreddit.equals(PLACEHOLDER_SUBREDDIT, ignoreCase = true) }
 }
 
 /** Reddit sends an NSFW subreddit without its posts to those it doesn't let see them in apps. */
 @Export
 fun onFeedLoaded(adapter: LinksAdapter?) {
-    if (adapter == null || LinksAdapter.`access$getLinksetKey$p`(adapter) !in emptyFeeds) return
-    ifNsfw(adapter) { nsfw ->
-        if (nsfw && LinksAdapter.`access$getLinkItems$p`(adapter).isNullOrEmpty()) {
-            // Its "No data" view shows the details once the list is drawn again.
-            adapter.call("setEmptyDetails", BaconReaderStrings.requestErrorNsfw)
-            adapter.notifyDataSetChanged()
-        }
+    if (adapter == null) return
+    val key = LinksAdapter.`access$getLinksetKey$p`(adapter)
+    if (key in hiddenFeeds) {
+        showNsfwDetails(adapter)
+    } else if (key in emptyFeeds) {
+        ifNsfw(adapter) { nsfw -> if (nsfw) showNsfwDetails(adapter) }
     }
+}
+
+private fun showNsfwDetails(adapter: LinksAdapter) {
+    if (!LinksAdapter.`access$getLinkItems$p`(adapter).isNullOrEmpty()) return
+    // Its "No data" view shows the details once the list is drawn again.
+    adapter.call("setEmptyDetails", BaconReaderStrings.requestErrorNsfw)
+    adapter.notifyDataSetChanged()
 }
 
 /**

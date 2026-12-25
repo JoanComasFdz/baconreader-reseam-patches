@@ -276,7 +276,7 @@ arguments: a Markdown table is `Scores\n\n¦ Player ¦ Score ¦\n¦---¦---¦\n�
 | `subscribe: <subreddit>` | the test account's subscription |
 | `message: <subject> \| <body>` | an unread message in the test account's inbox |
 | `late comments: <post title> \| <seconds>` | the post's comments answered that late, as Reddit held them when asked |
-| `nsfw subreddit: <subreddit>` | the subreddit marked NSFW, its feed empty, as Reddit sends it to apps for users who moderate no NSFW subreddit |
+| `nsfw subreddit: <subreddit>` | the subreddit marked NSFW, its feed only Reddit's post "Go to Reddit to view mature content", as Reddit sends it to apps for users who moderate no NSFW subreddit |
 | `fail posts: <subreddit> \| <status>` | the subreddit's posts answered with that status, such as `500 Internal Server Error` |
 | `refuse posts: <subreddit> \| <status> \| <explanation>` | the same, with Reddit's explanation |
 | `drop posts: <subreddit>` | the subreddit's posts answered by dropping the connection |
