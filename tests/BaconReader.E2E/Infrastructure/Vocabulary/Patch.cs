@@ -16,6 +16,7 @@ public enum Patch
     DisableFinalReleaseAnnouncement,
     PromptToOpenRedditLinks,
     EmbedCommentImages,
+    ShowRequestErrors,
     E2EFakeReddit,
     E2EInboxEnvelopeLabel,
 }
@@ -31,6 +32,7 @@ public static class PatchShowing
             Patch.DisableFinalReleaseAnnouncement => "Disable final release announcement",
             Patch.PromptToOpenRedditLinks => "Prompt to open Reddit links",
             Patch.EmbedCommentImages => "Embed comment images",
+            Patch.ShowRequestErrors => "Show request errors",
             Patch.E2EFakeReddit => "E2E fake Reddit",
             Patch.E2EInboxEnvelopeLabel => "E2E inbox envelope label",
             _ => throw new ArgumentOutOfRangeException(nameof(patch), patch, "A patch with no name in the bundle."),

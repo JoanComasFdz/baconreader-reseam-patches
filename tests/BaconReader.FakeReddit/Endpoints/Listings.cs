@@ -192,7 +192,7 @@ internal static partial class Listings
     // The posts a feed shows: null when it names a subreddit the world doesn't have, as Reddit answers 404.
     private static IEnumerable<Post>? PostsOf(RedditWorld world, string? subreddit, Account? viewer)
     {
-        var all = world.PostsUnlocked;
+        var all = world.PostsUnlocked.Where(post => !post.Subreddit.IsNsfw);
         if (subreddit is null)
         {
             var subscribed = viewer?.Subscriptions ?? [];

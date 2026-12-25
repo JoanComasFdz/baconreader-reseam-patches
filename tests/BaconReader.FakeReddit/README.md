@@ -66,6 +66,8 @@ world.LoginPage.ShowCookieBanner = true;
     one rendition, `DASH_240.mp4`, next to it;
   - a link to an image or a video is a bare link to a file at `<baseUrl>/_media/example.com/<id>e2elink.jpg` (or
     `.mp4`).
+- `Subreddit(name).IsNsfw`: marks it NSFW: its `about` says so, and its feed comes without its posts, as Reddit sends
+  it to apps for users who moderate no NSFW subreddit (reported by users of several apps, not documented by Reddit).
 - `Subreddit(name).LinkFlairs`: the flairs `api/link_flair` lists for it; null (the default) keeps them private, and
   Reddit refuses the list with 403 Forbidden.
 - `Subreddit(name).PostRequirements`: what `api/v1/<sub>/post_requirements` says it asks of a text post's text, at

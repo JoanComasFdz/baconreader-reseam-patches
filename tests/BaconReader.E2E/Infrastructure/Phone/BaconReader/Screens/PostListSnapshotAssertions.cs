@@ -48,6 +48,16 @@ public static class PostListSnapshotAssertions
         return that;
     }
 
+    /// <summary>The list shows, instead of posts, "No data" and under it "<paramref name="reason"/>".</summary>
+    public static AssertingThat<PostListSnapshot> ShowsNoDataAnd(this AssertingThat<PostListSnapshot> that, string reason)
+    {
+        var shown = that.InstanceToAssert.NoDataReason;
+        Assert.True(
+            shown == reason,
+            shown is null ? $"The feed shows no \"No data\" with a reason, but \"{reason}\" was expected under it." : $"The feed shows \"No data\" and \"{shown}\", but \"{reason}\" was expected.");
+        return that;
+    }
+
     /// <summary>The post shows a thumbnail, not blurred.</summary>
     public static AssertingThat<PostSnapshot> ShowsAThumbnail(this AssertingThat<PostSnapshot> that) =>
         ShowsThumbnail(that, PostThumbnail.Shown, "a thumbnail");

@@ -180,6 +180,7 @@ internal sealed class Things(RedditWorld world)
             Title = subreddit.Name,
             DisplayNamePrefixed = "r/" + subreddit.Name,
             Subscribers = subreddit.Subscribers,
+            Over18 = subreddit.IsNsfw,
             Name = subreddit.FullName,
             PublicDescription = subreddit.Description,
             UserIsSubscriber = viewer is null ? null : viewer.Subscriptions.Contains(subreddit.Name, StringComparer.OrdinalIgnoreCase),

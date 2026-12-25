@@ -10,7 +10,7 @@ namespace BaconReader.E2E.Scenarios.LoggedIn.Misc;
 
 /// <summary>
 /// "Show request errors": a failed Reddit request shows its actual error, such as "reddit: 404 Not Found", instead of
-/// BaconReader's message that it stopped working in July 2023.
+/// BaconReader's message that it stopped working in July 2023, and a subreddit Reddit hides says why.
 /// </summary>
 public sealed class ShowRequestErrorsTests : BaseE2E
 {
@@ -25,6 +25,10 @@ public sealed class ShowRequestErrorsTests : BaseE2E
           And Reddit refuses the posts of r/moderated with "403 Forbidden", explaining "You need to be a moderator to do that"
           And Reddit has a post "Behind a dropped connection" in r/dropped
           And Reddit drops the connection when asked for the posts of r/dropped
+          And Reddit has a post "Behind the NSFW mark" in r/grown
+          And r/grown is NSFW, and Reddit hides its posts from the test account
+          And Reddit has a post "Behind a private subreddit" in r/locked
+          And Reddit answers the posts of r/locked with "403 Forbidden"
           And BaconReader is patched with every patch
           And the test account is logged in
           And BaconReader is open
@@ -39,6 +43,12 @@ public sealed class ShowRequestErrorsTests : BaseE2E
           And I tap "dropped" in the feed list
           # No answer from Reddit: the error is the HTTP client's own.
           Then the feed shows the error "The target server failed to respond"
+          When I tap the feed's name in the toolbar
+          And I tap "grown" in the feed list
+          Then the feed shows "No data" and "This subreddit is NSFW. Reddit shows NSFW subreddits in apps only to users who moderate one. To see it, create an NSFW subreddit of your own on reddit.com, with this account. It can be private and empty."
+          When I tap the feed's name in the toolbar
+          And I tap "locked" in the feed list
+          Then the feed shows the error "This subreddit is private"
         """)]
     public async Task ShowRequestErrorsShowsWhyRedditDidntSendAFeedsPosts(Screen screen)
     {
@@ -49,6 +59,10 @@ public sealed class ShowRequestErrorsTests : BaseE2E
         Reddit.RefusesThePostsWith("moderated", "403 Forbidden", "You need to be a moderator to do that");
         Reddit.HasAPost("Behind a dropped connection", "dropped");
         Reddit.DropsTheConnectionForThePosts("dropped");
+        Reddit.HasAPost("Behind the NSFW mark", "grown");
+        Reddit.TheSubredditIsNsfw("grown");
+        Reddit.HasAPost("Behind a private subreddit", "locked");
+        Reddit.AnswersThePostsWith("locked", "403 Forbidden");
         Reddit.TheTestAccountIsLoggedIn();
         await Phone.BaconReader.OpenAsync();
 
@@ -83,5 +97,25 @@ public sealed class ShowRequestErrorsTests : BaseE2E
         // No answer from Reddit: the error is the HTTP client's own.
         var dropped = await Phone.BaconReader.Main.Posts.ReadAsync();
         Asserting.That(dropped).ShowsTheError("The target server failed to respond");
+
+        // When
+        await Phone.BaconReader.Main.Toolbar.ClickFeedNameAsync();
+        await Phone.BaconReader.Main.Toolbar.FeedList.WaitUntilShownAsync();
+        await Phone.BaconReader.Main.Toolbar.FeedList.ClickAsync(new Feed.Subreddit("grown"));
+        await Phone.BaconReader.Main.Posts.WaitUntilNoDataExplainedAsync();
+
+        // Then
+        var nsfw = await Phone.BaconReader.Main.Posts.ReadAsync();
+        Asserting.That(nsfw).ShowsNoDataAnd("This subreddit is NSFW. Reddit shows NSFW subreddits in apps only to users who moderate one. To see it, create an NSFW subreddit of your own on reddit.com, with this account. It can be private and empty.");
+
+        // When
+        await Phone.BaconReader.Main.Toolbar.ClickFeedNameAsync();
+        await Phone.BaconReader.Main.Toolbar.FeedList.WaitUntilShownAsync();
+        await Phone.BaconReader.Main.Toolbar.FeedList.ClickAsync(new Feed.Subreddit("locked"));
+        await Phone.BaconReader.Main.Posts.WaitUntilMessageShownAsync();
+
+        // Then
+        var refusedAsPrivate = await Phone.BaconReader.Main.Posts.ReadAsync();
+        Asserting.That(refusedAsPrivate).ShowsTheError("This subreddit is private");
     }
 }

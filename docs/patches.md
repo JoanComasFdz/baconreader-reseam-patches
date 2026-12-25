@@ -28,7 +28,7 @@ What broke since 2023.
 | [Keep replies to blocked users](patches/keep-replies-to-blocked-users.md) | The replies to a blocked user's comment show, under a placeholder for the comment. |
 | [Save videos with sound](patches/save-videos-with-sound.md) | Reddit videos saved with "Save to device" keep their sound. |
 | [Save RedGIFs videos](patches/save-redgifs-videos.md) | RedGIFs videos save to the device with "Save", as GIFs and Reddit videos do. |
-| [Show request errors](patches/show-request-errors.md) | A failed Reddit request shows its real error instead of BaconReader's message that it stopped working in July 2023. |
+| [Show request errors](patches/show-request-errors.md) | A failed Reddit request shows its real error, and a subreddit Reddit hides from you says why, instead of BaconReader's message that it stopped working in July 2023 or that the subreddit is private. |
 
 ## ✨ Features
 
