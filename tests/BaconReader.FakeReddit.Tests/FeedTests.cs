@@ -204,4 +204,17 @@ public sealed class FeedTests(FakeRedditFixture fixture) : FakeRedditTest(fixtur
         Assert.Equal("t5", about.GetProperty("kind").GetString());
         Assert.Equal("e2e", about.GetProperty("data").GetProperty("display_name").GetString());
     }
+
+    [Fact]
+    public async Task An_nsfw_subreddit_says_so_and_comes_without_its_posts()
+    {
+        World.AddPost("grown", "Hidden from apps");
+        World.Subreddit("grown").IsNsfw = true;
+
+        var listing = await GetJsonAsync("/r/grown/.json");
+        var about = await GetJsonAsync("/r/grown/about.json");
+
+        Assert.Empty(Titles(listing));
+        Assert.True(about.GetProperty("data").GetProperty("over18").GetBoolean());
+    }
 }

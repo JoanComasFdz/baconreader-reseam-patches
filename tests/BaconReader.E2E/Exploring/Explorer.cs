@@ -220,6 +220,7 @@ public sealed class Explorer : BaseE2E
                 case "subscribe": Reddit.TheTestAccountIsSubscribedTo(command.Argument(0)); break;
                 case "message": Reddit.TheTestAccountHasAnUnreadMessage(command.Argument(0), command.Argument(1)); break;
                 case "late comments": Reddit.AnswersTheCommentsOfThePostLate(command.Argument(0), int.Parse(command.Argument(1), CultureInfo.InvariantCulture)); break;
+                case "nsfw subreddit": Reddit.TheSubredditIsNsfw(command.Argument(0)); break;
                 case "fail posts": Reddit.AnswersThePostsWith(command.Argument(0), command.Argument(1)); break;
                 case "refuse posts": Reddit.RefusesThePostsWith(command.Argument(0), command.Argument(1), command.Argument(2)); break;
                 case "drop posts": Reddit.DropsTheConnectionForThePosts(command.Argument(0)); break;
@@ -283,7 +284,7 @@ public sealed record ExplorerCommand(string Text, string Name, IReadOnlyList<str
         "comment by", "comment with silver", "comment with table link", "comment with spoiler link", "comments", "reply",
         "nested comments", "cut threads", "refuse load more comments",
         "comment with image", "comment with gif", "comment with image link",
-        "comment with video", "comment with video link", "subscribe", "message", "late comments", "fail posts",
+        "comment with video", "comment with video link", "subscribe", "message", "late comments", "nsfw subreddit", "fail posts",
         "refuse posts", "drop posts", "image post", "image post with text", "image post with text and tall image", "gif post", "signed thumbnail post", "video post",
         "link post with preview", "nsfw image post", "spoiler image post", "gallery post", "crosspost", "blocked user",
         "link post to video", "avatar", "second account", "late media", "fail media", "fail video", "refuse hls", "real dash", "fail thumbnail", "imgur album", "imgur video album", "imgur gallery post",

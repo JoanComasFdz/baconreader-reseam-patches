@@ -67,6 +67,12 @@ public sealed class Subreddit
     public int Subscribers { get; set; } = 1000;
 
     /// <summary>
+    /// Marked NSFW: its <c>about</c> says so (<c>over18</c>), and its feed comes without its posts, as Reddit sends it to
+    /// apps for users who moderate no NSFW subreddit. No account of the fake moderates one.
+    /// </summary>
+    public bool IsNsfw { get; set; }
+
+    /// <summary>
     /// The post flairs it lets users choose, which <c>api/link_flair</c> lists; null when its flairs aren't public, and
     /// Reddit refuses that list with 403 Forbidden.
     /// </summary>
