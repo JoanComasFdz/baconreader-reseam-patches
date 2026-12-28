@@ -17,7 +17,7 @@ set -euo pipefail
 
 tag="$1"
 repo_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-JoanComasFdz/baconreader-reseam-patches}"
-previous="$(git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' "$tag^" 2>/dev/null || true)"
+previous="$(git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' --exclude "$tag" "$tag" 2>/dev/null || true)"
 range="${previous:+$previous..}$tag"
 
 # The commits as "type<TAB>scope<TAB>subject<TAB>hash", newest first.

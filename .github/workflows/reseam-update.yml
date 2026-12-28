@@ -2,8 +2,8 @@ name: Reseam update
 
 # Reseam Manager loads only bundles built with its own minor version while Reseam is on 0.x, so each Reseam release
 # breaks the published bundle until it's rebuilt. Once an hour this checks for a newer app.reseam.workspace plugin. When
-# there is one, it builds the bundle with it and patches the clean BaconReader APK with every patch. When all of them
-# apply, it commits the new version to main and runs release.yml with the next patch version.
+# there is one, it builds the last release with it and patches the clean BaconReader APK with every patch. When all of
+# them apply, it releases that as the next patch version, without main's unreleased changes, and merges it into main.
 # One-time setup (patcher-specific-release.md, "Reseam updates"): the CLEAN_APK_URL secret, and main open to the workflow's pushes.
 
 on:
@@ -33,6 +33,8 @@ jobs:
       - name: Find a newer Reseam
         id: find
         run: |
+          last=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
+          git checkout --quiet --detach "$last"
           current=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
           latest=$(curl -fsSL https://git.reseam.app/api/packages/reseam/maven/app/reseam/workspace/app.reseam.workspace.gradle.plugin/maven-metadata.xml \
             | sed -n 's:.*<release>\([^<]*\)</release>.*:\1:p')
@@ -41,7 +43,7 @@ jobs:
             exit 1
           fi
           if [ "$latest" = "$current" ] || [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" != "$latest" ]; then
-            echo "Reseam $current is the newest."
+            echo "Reseam $current, which $last is built with, is the newest."
             exit 0
           fi
           # The plugin can be published before its CLI; the next run picks it up.
@@ -49,9 +51,8 @@ jobs:
             echo "Reseam $latest has no CLI yet."
             exit 0
           fi
-          last=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
           IFS=. read -r major minor patch <<< "${last#v}"
-          echo "Reseam $current → $latest, release v$major.$minor.$((patch + 1))."
+          echo "Reseam $current → $latest, release $last with it as v$major.$minor.$((patch + 1))."
           echo "current=$current" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
           echo "tag=v$major.$minor.$((patch + 1))" >> "$GITHUB_OUTPUT"
@@ -61,10 +62,13 @@ jobs:
         env:
           CURRENT: ${{ steps.find.outputs.current }}
           LATEST: ${{ steps.find.outputs.latest }}
+        # main's .github: GitHub refuses a tag pushed with the workflow's token when its workflows differ from main's.
         run: |
+          git rm -rq .github
+          git checkout origin/main -- .github
           sed -i "s/id(\"app.reseam.workspace\") version \"$CURRENT\"/id(\"app.reseam.workspace\") version \"$LATEST\"/" settings.gradle.kts
           sed -i "s/Reseam-$CURRENT-/Reseam-$LATEST-/" README.md
-          git diff --stat
+          git diff --stat HEAD
           grep -q "version \"$LATEST\"" settings.gradle.kts
 
       - uses: actions/setup-java@v6
@@ -113,7 +117,7 @@ jobs:
           fi
 
       # A push or tag made with the workflow's token starts no other run, but a workflow_dispatch does.
-      - name: Commit to main and release
+      - name: Release
         if: steps.find.outputs.latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,5 +128,21 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add settings.gradle.kts README.md
           git commit -m "chore: build with Reseam $LATEST, so Reseam Manager $LATEST loads the bundle"
-          git push origin HEAD:main
-          gh workflow run release.yml --ref main -f tag="$TAG"
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh workflow run release.yml --ref main -f tag="$TAG" -f tagged=true
+
+      # Merged, not copied: the next release's notes then start at this one. After the release, which mustn't wait for a
+      # conflict on main.
+      - name: Merge into main
+        if: steps.find.outputs.latest
+        env:
+          TAG: ${{ steps.find.outputs.tag }}
+        run: |
+          git fetch origin main
+          git checkout -B main FETCH_HEAD
+          if ! git merge --no-ff -m "chore: merge $TAG into main" "$TAG"; then
+            echo "$TAG is released, but main still has the older Reseam. Merge $TAG into main by hand before the next release." >&2
+            exit 1
+          fi
+          git push origin main
