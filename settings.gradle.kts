@@ -15,7 +15,7 @@ pluginManagement {
 }
 
 plugins {
-    id("app.reseam.workspace") version "1.8.1"
+    id("app.reseam.workspace") version "1.8.2"
 }
 
 rootProject.name = "baconreader-patches"
